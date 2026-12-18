@@ -23,9 +23,13 @@
 
         <div class="post-body">
 
-        <p>I already live in the hosted version of this. Claude when I want to think something through. Claude Code when I want an agent to change a repo. Cursor when I want that agent in the editor. They are good at the job. They also mean a company is in the path. The model is theirs. The harness around the model is theirs. If they change the price, the limits, or the product, my setup changes with them.</p>
+        <p>Most of my AI work runs on someone else's computer.</p>
+
+        <p>I use Claude when I want to think something through. Claude Code when I want an agent to change a repo. Cursor when I want that agent in the editor. They are good at the job. They also mean a company is in the path. The model is theirs. The harness around the model is theirs. If they change the price, the limits, or the product, my setup changes with them.</p>
 
         <p>I want the whole system on this PC. Open source parts I can keep running. Off the internet, in the sense that a task should not need a vendor API, and should still run if the network is down. A model I run myself. A harness I can read. Then the pieces around that harness: memory, threads, a browser, and the ability to do things on the computer. None of that should depend on an account at Anthropic or anyone else.</p>
+
+        <p>This series is me building it, in order, on the PC I already own. This first post is the foundation: one open model on the GPU, and the checks that prove it is really there.</p>
 
         <p>I did not start by designing the harness. I started by putting one model on the GPU and checking that it was really there. If the model is on the CPU, or too big for the card, or stuck with a tiny context window, every layer I add later inherits that. The interesting systems can wait until the foundation is honest.</p>
 
