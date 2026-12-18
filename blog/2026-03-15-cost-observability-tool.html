@@ -24,6 +24,8 @@
 
         <div class="post-body">
 
+        <aside class="post-tldr" style="background:var(--bg-elevated);border-left:3px solid var(--accent);padding:1rem 1.25rem;margin:0 0 2rem;border-radius:6px;"><p style="margin:0 0 0.4rem;font-size:0.8rem;font-weight:600;letter-spacing:0.08em;text-transform:uppercase;color:var(--accent);">TL;DR</p><ul style="margin:0;padding-left:1.1rem;"><li>Provider billing dashboards show only aggregate spend.</li><li>I built a real-time dashboard for my OpenClaw agent that reads its JSONL logs.</li><li>It breaks cost down by Discord channel, so development, blogging and background tasks each show their own cost.</li></ul></aside>
+
         <p>I run an AI agent (OpenClaw) on Discord that helps me with coding, writing, and daily tasks. Most LLM platforms give you a single aggregated billing chart, but that tells you nothing about <em>where</em> the money actually goes.</p>
 
         <p>I keep different workflows in different Discord channels: one for development, one for blogging, and one for scheduled background heartbeats. What I needed to know was the exact cost <em>per channel</em>. How much was I spending on dev vs. blogging vs. background tasks? Standard dashboards could not show me that.</p>

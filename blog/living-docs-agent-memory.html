@@ -24,6 +24,8 @@
 
         <div class="post-body">
 
+        <aside class="post-tldr" style="background:var(--bg-elevated);border-left:3px solid var(--accent);padding:1rem 1.25rem;margin:0 0 2rem;border-radius:6px;"><p style="margin:0 0 0.4rem;font-size:0.8rem;font-weight:600;letter-spacing:0.08em;text-transform:uppercase;color:var(--accent);">TL;DR</p><ul style="margin:0;padding-left:1.1rem;"><li>Chat context resets every session.</li><li>Across a multi-week Grove Keepers build, a few markdown files at the repo root gave the agent persistent project memory.</li><li>The agent re-read files such as ARCHITECTURE.md and COMMONMISTAKES.md before each serious edit.</li></ul></aside>
+
         <p>I spent several weeks building a complex UI project with Claude Code and Cursor. Dozens of sessions. Context windows that rolled over. New chats that started cold.</p>
 
         <p>The code shipped. What kept the build from dissolving into drift was not better prompting. It was a small set of markdown files at the repo root that the agent read before every serious edit.</p>

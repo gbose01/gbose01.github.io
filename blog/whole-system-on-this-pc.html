@@ -23,55 +23,47 @@
 
         <div class="post-body">
 
-        <p>Most of my AI work runs on someone else's computer.</p>
+        <aside class="post-tldr" style="background:var(--bg-elevated);border-left:3px solid var(--accent);padding:1rem 1.25rem;margin:0 0 2rem;border-radius:6px;"><p style="margin:0 0 0.4rem;font-size:0.8rem;font-weight:600;letter-spacing:0.08em;text-transform:uppercase;color:var(--accent);">TL;DR</p><ul style="margin:0;padding-left:1.1rem;"><li>I am building an AI system that runs on my own PC, with no vendor API in the loop.</li><li>The first step is getting Gemma 4 (<code>gemma4:e2b</code>) onto my Radeon RX 6600.</li><li>This post confirms the model runs on the GPU and sets a 32,768 token context window on purpose.</li></ul></aside>
 
-        <p>I use Claude when I want to think something through. Claude Code when I want an agent to change a repo. Cursor when I want that agent in the editor. They are good at the job. They also mean a company is in the path. The model is theirs. The harness around the model is theirs. If they change the price, the limits, or the product, my setup changes with them.</p>
+        <p>Most of my AI work runs on someone else's computer. I use Claude when I want to think something through, Claude Code when I want an agent to change a repository, and Cursor when I want that agent working inside the editor. All three do their jobs well, and all three place a company in the path of the work: the model belongs to them, the harness around the model belongs to them, and if they change the price, the limits or the product, my setup changes with them.</p>
 
-        <p>I want the whole system on this PC. Open source parts I can keep running. Off the internet, in the sense that a task should not need a vendor API, and should still run if the network is down. A model I run myself. A harness I can read. Then the pieces around that harness: memory, threads, a browser, and the ability to do things on the computer. None of that should depend on an account at Anthropic or anyone else.</p>
+        <p>I would like the whole system to run on this PC instead, built from open source parts that I can keep running myself. A task should not need a vendor API, and it should still complete if the network is down, which calls for a model I operate, a harness I can read, and then the pieces that make a harness useful: memory, threads, a browser, and the ability to act on the computer. None of it should depend on an account at Anthropic or anyone else.</p>
 
-        <p>This series is me building it, in order, on the PC I already own. This first post is the foundation: one open model on the GPU, and the checks that prove it is really there.</p>
-
-        <p>I did not start by designing the harness. I started by putting one model on the GPU and checking that it was really there. If the model is on the CPU, or too big for the card, or stuck with a tiny context window, every layer I add later inherits that. The interesting systems can wait until the foundation is honest.</p>
+        <p>This series follows that build in order, on the machine I already own. The first post covers the foundation, one open model on the GPU and the checks that confirm it is really there, because a model that has quietly landed on the CPU, that is too large for the card, or that is limited to a small context window passes each of those problems up to every layer built on top of it. I therefore started with the model and left the harness for later.</p>
 
         <h2>The computer I already have</h2>
 
-        <p>The machine is a Ryzen 5 3600, 16 GB of RAM, and a Radeon RX 6600 with 8 GB of VRAM. I am not buying another card for this experiment. A local system I will actually keep has to live on the PC that is already on the desk. That constraint is the guide. It tells me what to try, and what to leave alone.</p>
+        <p>The machine has a Ryzen 5 3600, 16 GB of RAM and a Radeon RX 6600 with 8 GB of VRAM, and I am not buying another card for this experiment. A local system that I will actually keep using has to live on the PC already on the desk, so that constraint also serves as the guide for what to try and what to leave alone.</p>
 
-        <p>Ollama 0.40.21 was already on the machine. One model: <code>gemma4:e2b</code>, id <code>b37049369adf</code>. Gemma 4, 4.6 billion parameters, Q4_K_M, about 4.6 GB on disk.</p>
+        <p>Ollama 0.40.21 was already installed, holding a single model: <code>gemma4:e2b</code> (id <code>b37049369adf</code>), a Gemma 4 build with 4.6 billion parameters, Q4_K_M quantization and about 4.6 GB on disk.</p>
 
-        <p>What I would not try: a much larger open model on this card, just because the name is impressive. The 4.6B weight fits in 8 GB and still leaves room for a context window. A 30B weight does not stay on this GPU. It spills onto the CPU, and a chat becomes waiting. I would rather learn the limits of a model that fits than spend a week convincing myself the card is bigger than it is.</p>
+        <p>I decided against a much larger open model on this card, however impressive its name. The 4.6B weights fit in 8 GB with room left for a context window, whereas a 30B model would spill onto the CPU and turn a chat into a wait. I would rather learn the limits of a model that fits than spend a week persuading myself the card is bigger than it is.</p>
 
         <h2>Is it actually on the GPU?</h2>
 
-        <p>Installing Ollama does not answer that. I checked. With the model loaded, <code>ollama ps</code> shows 100% GPU. The server log says all 36 layers of the main model went to Vulkan on the RX 6600. A CPU run would show 100% CPU, or a split. This one does not.</p>
-
-        <p>A short reply comes back at about 70 tokens a second. A long prompt drops to about 40 to 50. I can hold a conversation. I also feel it when I hand the model too much text.</p>
+        <p>Installing Ollama does not answer that question, so I checked. With the model loaded, <code>ollama ps</code> reports 100% GPU, and the server log shows all 36 layers of the main model assigned to Vulkan on the RX 6600, where a CPU run would show 100% CPU or a split between the two. A short reply arrives at about 70 tokens a second, and a long prompt slows that to roughly 40 to 50, which is fast enough to hold a conversation while still making it noticeable when I hand the model too much text.</p>
 
         <h2>The number on the box is not the window you get</h2>
 
-        <p>The model file says the context length is 131,072 tokens. Ollama loaded 4,096. Eight gigabytes of VRAM made that choice, not the model card.</p>
+        <p>The model file declares a context length of 131,072 tokens, yet Ollama loaded 4,096, a decision driven by the 8 GB of VRAM and not by the model card. I set <code>OLLAMA_CONTEXT_LENGTH</code> to 32,768 and restarted Ollama, so requests that do not name a window now load at that size, although a request that sends its own <code>num_ctx</code> can still reload the runner at another one. The variable is a default and not a lock.</p>
 
-        <p>I set <code>OLLAMA_CONTEXT_LENGTH</code> to 32,768 and restarted Ollama. Requests that do not name a window now load at 32,768. A request that sends its own <code>num_ctx</code> can still reload the runner at another size. The environment variable is a default, not a lock.</p>
-
-        <p>What I would not try: telling yourself you have a 128k local model because the config file says so. On this card, 32,768 is the window I am willing to pay for. Past that I need a different machine, or a smaller job. Stretching the window until the GPU runs out of memory is how a local setup gets slow for reasons you cannot see.</p>
+        <p>I would advise against assuming a 128k local model because the configuration file says so. On this card, 32,768 is the window I am willing to pay for, and going beyond it calls for a different machine or a smaller job, since stretching the window until the GPU runs out of memory is how a local setup becomes slow for reasons that are hard to see.</p>
 
         <h2>Two questions, so I know what I built</h2>
 
-        <p>I asked, in one sentence, what 17 times 23 is. It said 391. With nothing attached to the request, that prompt was about 30 tokens.</p>
+        <p>I asked what 17 times 23 is, and it answered 391, with the prompt coming to about 30 tokens because nothing else was attached to the request. I then asked for Google's stock price in the same way. The prompt was 20 tokens, and the model said it does not have live market data, which is the right answer, since nothing in this setup searches the web and a local model does not become a research assistant because I want today's number.</p>
 
-        <p>I asked for the stock price of Google the same way. Twenty tokens. It said it does not have live market data. That is the right answer. Nothing in this step searches the web. A local model does not become a research assistant because I want today's number.</p>
-
-        <p>What I would not use this size for: facts that changed today, and a whole repository stuffed into the prompt. I will use it for private drafting, a summary of one document, light coding, and short reasoning I can check. Ollama also lists vision, audio, tools, and thinking on this model. I have only tried text, so I am not going to claim those.</p>
+        <p>For the same reason, I would not use a model of this size for facts that changed today or for a whole repository stuffed into the prompt. It is suited to private drafting, summarizing a single document, light coding and short reasoning that I can check. Ollama also lists vision, audio, tools and thinking for this model, but I have only tried text, so I make no claims about the rest.</p>
 
         <h2>The port is still open</h2>
 
-        <p>The model does not call a company to answer. That part is real. The install is still reachable from the network. Ollama is listening on every network interface, not only localhost. Another computer on my LAN can reach port 11434. I have not closed that. I want a system that keeps working with the cable unplugged, and that does not sit open on the network while I am still building it. Noticing the gap now is cheaper than discovering it after I have memory and files hooked up.</p>
+        <p>The model does not call a company to answer, and that part holds. The installation is still reachable from the network, however: Ollama listens on every network interface and not only on localhost, so another computer on my LAN can reach port 11434, and I have not closed that. I want a system that keeps working with the cable unplugged and that does not sit open on the network while I am still building it, and noticing the gap now is cheaper than discovering it after memory and file access have been connected.</p>
 
         <h2>Where this series goes</h2>
 
-        <p>This post is the first step: one open model, on the GPU I already own, with a context window I chose on purpose. Next I put a chat in front of it. Then I build a harness around the model. After that, the systems that make it an agent I can actually use: memory, threads, browser control, and computer operations, still on this PC and still open source.</p>
+        <p>This post covers the first step: one open model, on a GPU I already own, with a context window I chose deliberately. The next post puts a chat in front of it, and the one after builds a harness around the model, followed by the systems that turn it into an agent I can use, namely memory, threads, browser control and computer operations, all still on this PC and all still open source.</p>
 
-        <p>I am writing it in that order, including the parts that were fiddly, because the order is the thing worth copying. Start with a model that fits the card in front of you. Prove it is on the GPU. Decide the context window yourself. Do not start by recreating Claude Code and hoping the hardware catches up.</p>
+        <p>I am writing the series in that order, including the fiddly parts, because the order is what is worth copying: start with a model that fits the card in front of you, prove that it is on the GPU, decide the context window yourself, and resist recreating Claude Code before the hardware can support it.</p>
 
         </div>
     </div>

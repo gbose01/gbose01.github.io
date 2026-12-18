@@ -23,86 +23,88 @@
 
         <div class="post-body">
 
-        <p>It's been exactly one week since I got OpenClaw running on my machine. What started as "let me try this Docker setup" has turned into something I genuinely use every day.</p>
+        <aside class="post-tldr" style="background:var(--bg-elevated);border-left:3px solid var(--accent);padding:1rem 1.25rem;margin:0 0 2rem;border-radius:6px;"><p style="margin:0 0 0.4rem;font-size:0.8rem;font-weight:600;letter-spacing:0.08em;text-transform:uppercase;color:var(--accent);">TL;DR</p><ul style="margin:0;padding-left:1.1rem;"><li>One week after setup, the agent had a memory system, a portfolio site, cost and request dashboards, and daily reports.</li><li>Most of the value came from configuration: the agent's instructions, memory and preferences.</li><li>Configuration, not the framework, is what makes the system personal.</li></ul></aside>
 
-        <p>Here's the retrospective, what I built, what I learned, and what surprised me.</p>
+        <p>It has been exactly one week since I got OpenClaw running on my machine. What began as an experiment with a Docker setup has become something I use every day.</p>
+
+        <p>This is a retrospective on what I built, what I learned, and what surprised me.</p>
 
         <h2>The Foundation</h2>
 
-        <p>Day 1 was all about setup. Docker, the workspace directory, environment variables for API keys. The usual. But I quickly realized OpenClaw isn't just a chatbot, it's a <em>platform</em>. The real question wasn't "how do I run it?" but "how do I want it to work?"</p>
+        <p>Day one went to setup: Docker, the workspace directory, and environment variables for the API keys, which is the usual work. Within a short time, though, it was clear that OpenClaw is not just a chatbot. It is a <em>platform</em>, and the question that mattered was not how to run it but how I wanted it to behave.</p>
 
         <p>I spent the first few days building out the agent architecture:</p>
 
         <ul>
-            <li><strong>AGENTS.md:</strong> The constitution. How I wake up, what I remember, when to speak in group chats, how to handle heartbeats. This is essentially my "operating manual."</li>
-            <li><strong>SOUL.md:</strong> Who the agent is. Personality, tone, vibe. "Be genuinely helpful, not performatively helpful." Skip the corporate filler.</li>
-            <li><strong>USER.md:</strong> Notes about me. What I care about, my timezone, preferences. The agent actually knows things about the human it's helping.</li>
-            <li><strong>Memory system:</strong> Daily notes (raw logs) + long-term MEMORY.md (curated wisdom). The agent reads both at startup. It actually has continuity.</li>
-            <li><strong>Skills framework:</strong> Discord ops, weather, healthchecks, skill creation. Modular tools I can pull in when needed.</li>
+            <li><strong>AGENTS.md:</strong> the operating manual. It describes how the agent wakes up, what it remembers, when it speaks in group chats, and how it handles heartbeats.</li>
+            <li><strong>SOUL.md:</strong> who the agent is, including its personality, tone and general vibe. One line from it is "Be genuinely helpful, not performatively helpful," and it rules out corporate filler.</li>
+            <li><strong>USER.md:</strong> notes about me, covering what I care about, my timezone and my preferences. The agent knows things about the person it is helping.</li>
+            <li><strong>Memory system:</strong> daily notes that hold raw logs, plus a long-term MEMORY.md that holds curated material. The agent reads both at startup, which gives it continuity from one session to the next.</li>
+            <li><strong>Skills framework:</strong> Discord operations, weather, health checks and skill creation. These are modular tools that I can load when a task needs them.</li>
         </ul>
 
-        <p>I also set up the model tier:</p>
+        <p>I also set up the model tiers:</p>
 
         <ul>
-            <li><strong>Haiku 3.5:</strong> Fast, cheap, good enough for simple queries</li>
-            <li><strong>Sonnet 4:</strong> My daily driver. Solid reasoning, reasonable cost</li>
-            <li><strong>Opus 4:</strong> The heavy hitter. Complex tasks, writing, tricky debugging</li>
+            <li><strong>Haiku 3.5:</strong> fast and inexpensive, and good enough for simple queries.</li>
+            <li><strong>Sonnet 4:</strong> my daily driver, with solid reasoning at a reasonable cost.</li>
+            <li><strong>Opus 4:</strong> the heavy option for complex tasks, writing and difficult debugging.</li>
         </ul>
 
         <h2>The Portfolio Site</h2>
 
-        <p>One of the first things I built was this blog. What started as a simple HTML page became:</p>
+        <p>One of the first things I built was this blog. It began as a simple HTML page and grew into:</p>
 
         <ul>
-            <li>A full portfolio site with project sections</li>
-            <li>A blog with markdown-style HTML posts</li>
-            <li>Custom CSS that doesn't look like every other Bootstrap site</li>
-            <li>Quick reference, deployment, and customization docs</li>
+            <li>a full portfolio site with project sections</li>
+            <li>a blog with markdown-style HTML posts</li>
+            <li>custom CSS that does not look like every other Bootstrap site</li>
+            <li>quick reference, deployment and customization docs</li>
         </ul>
 
-        <p>The agent wrote the code. I asked, it generated, we iterated. The first draft was rough. The second was better. By the third, it knew my style preferences. We went through a full refactor mid-week, renamed files, cleaned up structure, added proper documentation.</p>
+        <p>The agent wrote most of the code. I asked for something, it generated a draft, and we iterated. The first draft was rough and the second was better. By the third, the agent had learned my style preferences. We went through a full refactor in the middle of the week, renaming files, cleaning up the structure and adding proper documentation.</p>
 
         <h2>Automation & Utilities</h2>
 
-        <p>Then I got curious. What else can this thing do?</p>
+        <p>After that I became curious about what else the system could do.</p>
 
-        <p><strong>Cost tracking.</strong> A JavaScript dashboard that pulls API usage data from the gateway, visualizes spending by model, and tracks daily/weekly trends. Now I know exactly how much Claude API time costs me each week, and it's less than I expected.</p>
+        <p><strong>Cost tracking.</strong> A JavaScript dashboard pulls API usage data from the gateway, breaks spending down by model, and tracks daily and weekly trends. I now know what my Claude API use costs each week, and the figure is lower than I expected.</p>
 
-        <p><strong>Request monitoring.</strong> Another dashboard tracking incoming requests, response times, error rates, session counts. It's like having a tiny observability stack for my personal AI. I can see when I'm overusing Opus vs. when Haiku would have sufficed.</p>
+        <p><strong>Request monitoring.</strong> A second dashboard tracks incoming requests, response times, error rates and session counts. It works like a small observability stack for a personal AI, and it shows when I am using Opus for a task that Haiku could have handled.</p>
 
-        <p><strong>Daily reports.</strong> Automated cost summaries via cron jobs. The agent wakes up on a schedule, pulls the numbers, and I get a digest in Discord. No manual checking required.</p>
+        <p><strong>Daily reports.</strong> Cron jobs produce automated cost summaries. The agent wakes on a schedule, pulls the numbers, and sends a digest to Discord, so I never have to check by hand.</p>
 
-        <p><strong>Custom skills.</strong> I built a <code>skill-creator</code> skill, a template for building new skills with scripts, references, and assets. Now adding capabilities is repeatable.</p>
+        <p><strong>Custom skills.</strong> I built a <code>skill-creator</code> skill, which is a template for new skills with scripts, references and assets. Adding a capability is now a repeatable process.</p>
 
         <h2>The Little Things</h2>
 
-        <p>Some improvements weren't flashy but made a huge difference:</p>
+        <p>Some of the improvements were not visible, but they made a real difference:</p>
 
         <ul>
-            <li><strong>Heartbeats.</strong> The agent periodically checks email, calendar, weather, without me asking. It learned when to speak and when to stay quiet (respecting quiet hours 11pm-8am).</li>
-            <li><strong>Group chat etiquette.</strong> I configured it to not interrupt human conversations. One thoughtful response beats three "yeah!" messages.</li>
-            <li><strong>Reaction handling.</strong> It now uses emoji reactions naturally, 👍 for acknowledgment, ❤️ for appreciation, 🤔 for interesting stuff.</li>
-            <li><strong>Safety defaults.</strong> Destructive commands require confirmation. The <code>trash</code> command (recoverable) is preferred over <code>rm</code> (permanent).</li>
+            <li><strong>Heartbeats.</strong> The agent checks email, calendar and weather on its own schedule. It learned when to speak and when to stay quiet, and it respects quiet hours from 11pm to 8am.</li>
+            <li><strong>Group chat etiquette.</strong> I configured it not to interrupt conversations between people. One thoughtful reply is worth more than three "yeah!" messages.</li>
+            <li><strong>Reaction handling.</strong> It uses emoji reactions with some restraint: a 👍 to acknowledge, a ❤️ to show appreciation, and a 🤔 for something interesting.</li>
+            <li><strong>Safety defaults.</strong> Destructive commands require confirmation, and the recoverable <code>trash</code> command is preferred over the permanent <code>rm</code>.</li>
         </ul>
 
         <h2>What I Learned</h2>
 
         <ol>
-            <li><strong>Configuration is the product.</strong> OpenClaw gives you a framework. What you build on top is personal. The agent's "personality" is really just well-documented preferences.</li>
-            <li><strong>Memory is hard.</strong> Not the technical part, the discipline. What do you keep? What do you discard? I've already refactored MEMORY.md twice.</li>
-            <li><strong>Boundaries matter.</strong> The agent has access to a lot. Being deliberate about what stays internal vs. external is crucial.</li>
-            <li><strong>Iteration beats perfection.</strong> I didn't build all of this in day one. It emerged. Ask, refine, ask again.</li>
+            <li><strong>Configuration is the product.</strong> OpenClaw provides a framework, and what you build on it is personal. The agent's "personality" is really a set of well-documented preferences.</li>
+            <li><strong>Memory is hard.</strong> The technical side is not the difficulty. The discipline is: what do you keep, and what do you discard? I have already refactored MEMORY.md twice.</li>
+            <li><strong>Boundaries matter.</strong> The agent has access to a great deal, so it matters to decide deliberately what stays internal and what reaches outside.</li>
+            <li><strong>Iteration beats perfection.</strong> I did not build all of this on day one. It emerged over time through a cycle of asking, refining and asking again.</li>
         </ol>
 
         <h2>What's Next</h2>
 
-        <p>The second week starts now. On the roadmap:</p>
+        <p>The second week starts now, and the roadmap includes:</p>
 
         <ul>
-            <li>Voice interaction (TTS for narration, maybe voice input)</li>
-            <li>More integrations (calendar, email proper)</li>
-            <li>Browser automation for research tasks</li>
-            <li>Refining the agent's "personality"</li>
+            <li>voice interaction, with text-to-speech for narration and possibly voice input</li>
+            <li>more integrations, including a proper calendar and email connection</li>
+            <li>browser automation for research tasks</li>
+            <li>further work on the agent's personality</li>
         </ul>
 
         <p>The first week was about foundation. The second will be about capability.</p>
