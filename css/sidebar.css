@@ -2045,3 +2045,67 @@ h2 {
     }
 }
 
+
+/* ─── Design audit fixes (Dec 2026) ─────────────────────────────── */
+
+/* New project icons bake in their own tile, so drop the CSS tile and padding */
+img.project-icon[src*="grove-keepers-"],
+img.project-icon[src*="metacode-"],
+img.project-icon[src*="nemotron-challenge-"],
+img.project-icon[src*="portradar-"],
+img.project-icon[src*="llm-cost-tool-"],
+img.project-icon[src*="rag-summarizer-"] {
+    padding: 0;
+    background: none;
+    object-fit: contain;
+    border-radius: 22%;
+}
+
+/* Desktop: last odd card spans the row instead of sitting alone */
+.devlab .card:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+}
+
+/* Desktop: keep the sidebar to the five newest posts so it matches the main column */
+.sidebar-writing .sidebar-post:nth-of-type(n+6) {
+    display: none;
+}
+
+/* The hero fade-in used fill-mode: both, which left an identity transform on .hero-inner.
+   That made the fixed mobile nav panel anchor to the hero (not the screen) and paint under later sections. */
+body .hero-inner {
+    animation-fill-mode: backwards;
+}
+
+/* Mobile: a slim header bar keeps the fixed buttons off the content */
+@media (max-width: 600px) {
+    body::before {
+        content: "";
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 56px;
+        background: var(--bg);
+        border-bottom: 1px solid var(--border);
+        z-index: 99;
+    }
+
+    body .layout {
+        padding-top: 72px;
+    }
+
+    #mobile-menu-toggle {
+        top: 10px;
+        left: 16px;
+    }
+
+    #theme-toggle {
+        top: 12px;
+        right: 16px;
+    }
+
+    .devlab .card .tags {
+        display: none;
+    }
+}
