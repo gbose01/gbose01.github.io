@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#0A0A0F">
+    <meta name="description" content="Hosted models and Claude Code are useful, and a company stays in the loop. I am building the local version, and the first step was getting Gemma onto the GPU.">
+    <title>I Want the Whole System on This PC | Gaurab Bose</title>
+    <link rel="icon" type="image/png" href="../favicon.png">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../css/sidebar.css">
+    <script src="../js/theme.js"></script>
+    <script src="../js/analytics.js"></script>
+</head>
+<body>
+    <div class="post-container">
+        <a href="../blog.html" class="post-back">← Writing</a>
+
+        <header class="post-header">
+            <h1>I Want the Whole System on This PC</h1>
+            <p class="post-date">November 25, 2026</p>
+        </header>
+
+        <div class="post-body">
+
+        <p>I already live in the hosted version of this. Claude when I want to think something through. Claude Code when I want an agent to change a repo. Cursor when I want that agent in the editor. They are good at the job. They also mean a company is in the path. The model is theirs. The harness around the model is theirs. If they change the price, the limits, or the product, my setup changes with them.</p>
+
+        <p>I want the whole system on this PC. Open source parts I can keep running. Off the internet, in the sense that a task should not need a vendor API, and should still run if the network is down. A model I run myself. A harness I can read. Then the pieces around that harness: memory, threads, a browser, and the ability to do things on the computer. None of that should depend on an account at Anthropic or anyone else.</p>
+
+        <p>I did not start by designing the harness. I started by putting one model on the GPU and checking that it was really there. If the model is on the CPU, or too big for the card, or stuck with a tiny context window, every layer I add later inherits that. The interesting systems can wait until the foundation is honest.</p>
+
+        <h2>The computer I already have</h2>
+
+        <p>The machine is a Ryzen 5 3600, 16 GB of RAM, and a Radeon RX 6600 with 8 GB of VRAM. I am not buying another card for this experiment. A local system I will actually keep has to live on the PC that is already on the desk. That constraint is the guide. It tells me what to try, and what to leave alone.</p>
+
+        <p>Ollama 0.40.21 was already on the machine. One model: <code>gemma4:e2b</code>, id <code>b37049369adf</code>. Gemma 4, 4.6 billion parameters, Q4_K_M, about 4.6 GB on disk.</p>
+
+        <p>What I would not try: a much larger open model on this card, just because the name is impressive. The 4.6B weight fits in 8 GB and still leaves room for a context window. A 30B weight does not stay on this GPU. It spills onto the CPU, and a chat becomes waiting. I would rather learn the limits of a model that fits than spend a week convincing myself the card is bigger than it is.</p>
+
+        <h2>Is it actually on the GPU?</h2>
+
+        <p>Installing Ollama does not answer that. I checked. With the model loaded, <code>ollama ps</code> shows 100% GPU. The server log says all 36 layers of the main model went to Vulkan on the RX 6600. A CPU run would show 100% CPU, or a split. This one does not.</p>
+
+        <p>A short reply comes back at about 70 tokens a second. A long prompt drops to about 40 to 50. I can hold a conversation. I also feel it when I hand the model too much text.</p>
+
+        <h2>The number on the box is not the window you get</h2>
+
+        <p>The model file says the context length is 131,072 tokens. Ollama loaded 4,096. Eight gigabytes of VRAM made that choice, not the model card.</p>
+
+        <p>I set <code>OLLAMA_CONTEXT_LENGTH</code> to 32,768 and restarted Ollama. Requests that do not name a window now load at 32,768. A request that sends its own <code>num_ctx</code> can still reload the runner at another size. The environment variable is a default, not a lock.</p>
+
+        <p>What I would not try: telling yourself you have a 128k local model because the config file says so. On this card, 32,768 is the window I am willing to pay for. Past that I need a different machine, or a smaller job. Stretching the window until the GPU runs out of memory is how a local setup gets slow for reasons you cannot see.</p>
+
+        <h2>Two questions, so I know what I built</h2>
+
+        <p>I asked, in one sentence, what 17 times 23 is. It said 391. With nothing attached to the request, that prompt was about 30 tokens.</p>
+
+        <p>I asked for the stock price of Google the same way. Twenty tokens. It said it does not have live market data. That is the right answer. Nothing in this step searches the web. A local model does not become a research assistant because I want today's number.</p>
+
+        <p>What I would not use this size for: facts that changed today, and a whole repository stuffed into the prompt. I will use it for private drafting, a summary of one document, light coding, and short reasoning I can check. Ollama also lists vision, audio, tools, and thinking on this model. I have only tried text, so I am not going to claim those.</p>
+
+        <h2>The port is still open</h2>
+
+        <p>The model does not call a company to answer. That part is real. The install is still reachable from the network. Ollama is listening on every network interface, not only localhost. Another computer on my LAN can reach port 11434. I have not closed that. I want a system that keeps working with the cable unplugged, and that does not sit open on the network while I am still building it. Noticing the gap now is cheaper than discovering it after I have memory and files hooked up.</p>
+
+        <h2>Where this series goes</h2>
+
+        <p>This post is the first step: one open model, on the GPU I already own, with a context window I chose on purpose. Next I put a chat in front of it. Then I build a harness around the model. After that, the systems that make it an agent I can actually use: memory, threads, browser control, and computer operations, still on this PC and still open source.</p>
+
+        <p>I am writing it in that order, including the parts that were fiddly, because the order is the thing worth copying. Start with a model that fits the card in front of you. Prove it is on the GPU. Decide the context window yourself. Do not start by recreating Claude Code and hoping the hardware catches up.</p>
+
+        </div>
+    </div>
+</body>
+</html>
