@@ -119,6 +119,20 @@ def rag_summarizer(c):
     c.line(22, 46, 38, 46, AMBER, 3.5)
 
 
+def gemma_harness(c):
+    # Four corner brackets (the harness) around a gem (Gemma) with one amber facet
+    for sx, sy in ((12, 12), (52, 12), (12, 52), (52, 52)):
+        dx = 7 if sx == 12 else -7
+        dy = 7 if sy == 12 else -7
+        c.line(sx, sy, sx + dx, sy, INK, 2.5)
+        c.line(sx, sy, sx, sy + dy, INK, 2.5)
+    gem = [(22, 27), (27, 20), (37, 20), (42, 27), (32, 43)]
+    c.poly([(22, 27), (32, 27), (32, 43)], AMBER)
+    for a, b in zip(gem, gem[1:] + gem[:1]):
+        c.line(*a, *b, INK, 2.5)
+    c.line(22, 27, 42, 27, INK, 2.5)
+
+
 ICONS = {
     "grove-keepers": grove_keepers,
     "metacode": metacode,
@@ -126,6 +140,7 @@ ICONS = {
     "portradar": portradar,
     "llm-cost-tool": llm_cost_tool,
     "rag-summarizer": rag_summarizer,
+    "gemma-harness": gemma_harness,
 }
 
 

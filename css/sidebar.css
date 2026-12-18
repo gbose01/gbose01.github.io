@@ -2054,7 +2054,8 @@ img.project-icon[src*="metacode-"],
 img.project-icon[src*="nemotron-challenge-"],
 img.project-icon[src*="portradar-"],
 img.project-icon[src*="llm-cost-tool-"],
-img.project-icon[src*="rag-summarizer-"] {
+img.project-icon[src*="rag-summarizer-"],
+img.project-icon[src*="gemma-harness-"] {
     padding: 0;
     background: none;
     object-fit: contain;
