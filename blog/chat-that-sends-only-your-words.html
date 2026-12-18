@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#0A0A0F">
+    <meta name="description" content="I asked local Gemma a one-line question through Open WebUI and about 6,900 tokens of tool definitions rode along. So I wrote a 150-line page that sends only the conversation.">
+    <title>A Chat That Sends Only Your Words | Gaurab Bose</title>
+    <link rel="icon" type="image/png" href="../favicon.png">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../css/sidebar.css">
+    <script src="../js/theme.js"></script>
+    <script src="../js/analytics.js"></script>
+</head>
+<body>
+    <div class="post-container">
+        <a href="../blog.html" class="post-back">← Writing</a>
+
+        <header class="post-header">
+            <img src="../icons/projects/gemma-harness-128.png" alt="" class="post-project-icon" width="64" height="64">
+            <h1>A Chat That Sends Only Your Words</h1>
+            <p class="post-date">December 18, 2026</p>
+        </header>
+
+        <div class="post-body">
+
+        <aside class="post-tldr" style="background:var(--bg-elevated);border-left:3px solid var(--accent);padding:1rem 1.25rem;margin:0 0 2rem;border-radius:6px;"><p style="margin:0 0 0.4rem;font-size:0.8rem;font-weight:600;letter-spacing:0.08em;text-transform:uppercase;color:var(--accent);">TL;DR</p><ul style="margin:0;padding-left:1.1rem;"><li>Open WebUI attached 29 tool definitions to a one-line question, about 6,929 tokens.</li><li>That is roughly 21% of my 32,768 token window, spent before I typed a word.</li><li>A 150-line Python page that sends only the conversation costs 20 tokens for the same question.</li></ul></aside>
+
+        <p>Once Gemma was running on the GPU, I wanted a chat window in front of it. I already had one. Open WebUI sits at port 8080 on this PC, pointed at Ollama, with <code>gemma4:e2b</code> as the default model. I typed a short question about a stock price and it answered. Nothing looked wrong.</p>
+
+        <p>Then I looked at what it had actually sent.</p>
+
+        <h2>What rode along with one question</h2>
+
+        <p>Open WebUI attaches its built-in tool definitions to a browser chat. I captured them. There are <strong>29 tools, about 28 KB of JSON</strong>: knowledge bases, notes, memories, calendars, automations, chat search, user search, a todo list, plus a few that can create a new tool, create a skill, or manage a model. There is also <code>ask_user</code>, which lets the model stop and question me.</p>
+
+        <p>For my one-line stock-price question, the tool definitions alone counted at <strong>about 6,929 tokens</strong>.</p>
+
+        <blockquote>
+            <p>A hidden payload of thousands of tokens is the opposite of a system I can read.</p>
+        </blockquote>
+
+        <p>That matters because of where I run this. Ollama is set to a 32,768 token window, the size I picked on purpose in the first post. 6,929 tokens is roughly <strong>21% of that window</strong>, spent before I typed a word of my own. A hosted model with a huge window absorbs that without anyone noticing. A 4.6 billion parameter model on an 8 GB card does not, and I feel it first as speed.</p>
+
+        <p>There is a second cost I have not measured, so I will only name it. A small model handed 29 tools may try to use them. I did not ask for calendar access, and I do not want a stock-price question to be a chance for <code>create_tool</code> to fire. I will find out how often that happens when I build the harness, because a harness has to decide which tools exist. I do not want Open WebUI deciding that for me.</p>
+
+        <p>What I would not try: tuning around it. You can switch tools off per chat in Open WebUI, and I will keep using it for plain conversation. But I stopped patching a layer I did not write and built the smallest thing that does the job.</p>
+
+        <h2>The smallest chat</h2>
+
+        <p>The direct chat is one Python file, <code>gemma_chat.py</code>, using only the standard library. It serves a single page at <code>http://127.0.0.1:8787</code>. The page keeps the list of messages in the browser, and when I press Send it posts this to Ollama:</p>
+
+        <pre><code>{ "model": "gemma4:e2b", "stream": true, "messages": [...] }</code></pre>
+
+        <p>Those three fields are the whole request. <strong>No system prompt, no tools, no memory, no retrieval.</strong> The messages are the conversation so far and nothing else.</p>
+
+        <p>Ollama streams the reply back one line of JSON at a time, and the page appends each piece to the screen. The last line carries <code>prompt_eval_count</code>, the number of tokens Ollama actually read. I print it under the answer. It is the only instrument on the page, and it is the reason I trust the rest of it.</p>
+
+        <p>I asked the same stock-price question. <strong>Twenty prompt tokens.</strong> Gemma said it has no live market data, which is the right answer for a model with no way to look anything up.</p>
+
+        <table>
+            <thead>
+                <tr><th></th><th>Open WebUI (port 8080)</th><th>Direct chat (port 8787)</th></tr>
+            </thead>
+            <tbody>
+                <tr><td><strong>Same question</strong></td><td>Short stock-price question</td><td>Short stock-price question</td></tr>
+                <tr><td><strong>What gets sent</strong></td><td>Conversation plus 29 tool definitions</td><td>Conversation only</td></tr>
+                <tr><td><strong>Prompt cost</strong></td><td>About 6,929 tokens of tools</td><td>20 prompt tokens</td></tr>
+                <tr><td><strong>Share of a 32K window</strong></td><td>About 21% before I type</td><td>Under 0.1%</td></tr>
+            </tbody>
+        </table>
+
+        <p>I measured one prompt each, so read the ratio as an illustration, not a benchmark. The direction is not subtle.</p>
+
+        <h2>What I gave up</h2>
+
+        <p>The direct chat is worse than Open WebUI at almost everything else. It keeps history only in the browser tab, so a refresh wipes the conversation. No accounts, no saved chats, no search, no file upload, and replies render as plain text. When I want to read a long answer comfortably, I go back to port 8080.</p>
+
+        <p>I am fine with that. This page is not a product. It is a <strong>control</strong>: the baseline for what a request to this model costs when nobody adds anything. Every later post adds something on purpose, a tool, a note, a thread, and now I can say what each addition costs because I know the starting number.</p>
+
+        <p>I also put a tile for it on my Homarr dashboard, next to the Open WebUI one. Two chats, one model, a very different token bill.</p>
+
+        <h2>Where this goes</h2>
+
+        <p>Post 3 stops treating this as a chat. A chat waits for me to type. A harness takes a task, calls Gemma, decides whether the reply wants a tool, runs it, and keeps the result. That is where the harness grows past a single file, and where I find out whether a 4.6B model can follow a tool-calling format at all.</p>
+
+        <p>Previous in the series: <a href="whole-system-on-this-pc.html">I Want the Whole System on This PC</a>.</p>
+
+        </div>
+    </div>
+</body>
+</html>
