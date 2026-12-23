@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#0A0A0F">
+    <meta name="description" content="A language model only produces text. The harness around it supplies everything else, and this post explains how one works and what I plan to build for a small local Gemma.">
+    <title>What a Harness Is, and What Mine Will Be | Gaurab Bose</title>
+    <link rel="icon" type="image/png" href="../favicon.png">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../css/sidebar.css">
+    <script src="../js/theme.js"></script>
+    <script src="../js/analytics.js"></script>
+</head>
+<body>
+    <div class="post-container">
+        <a href="../blog.html" class="post-back">← Writing</a>
+
+        <header class="post-header">
+            <h1>What a Harness Is, and What Mine Will Be</h1>
+            <p class="post-date">October 20, 2026</p>
+        </header>
+
+        <div class="post-body">
+
+        <aside class="post-tldr" style="background:var(--bg-elevated);border-left:3px solid var(--accent);padding:1rem 1.25rem;margin:0 0 2rem;border-radius:6px;"><p style="margin:0 0 0.4rem;font-size:0.8rem;font-weight:600;letter-spacing:0.08em;text-transform:uppercase;color:var(--accent);">TL;DR</p><p style="margin:0 0 0.5rem;">The first two posts got a model running and a chat in front of it, and this one explains the layer that turns a model into something that can act, which is called a harness.</p><ul style="margin:0;padding-left:1.1rem;"><li>A model only turns text into more text, so a separate program has to read its requests, perform the actions, and send the results back.</li><li>Nearly every harness is the same loop, with tools, permissions, context management, memory and logging built around it.</li><li>My plan is a small, dependency-free Python harness for <code>gemma4:e2b</code>, and the main unknown is whether a 4.6B model can request tools reliably.</li></ul></aside>
+
+        <p>This is the third post in a series about building a complete AI system on the PC under my desk, using open source software, with no vendor API and no dependence on the network. The <a href="whole-system-on-this-pc.html">first post</a> put Gemma 4 (<code>gemma4:e2b</code>) on a Radeon RX 6600 with a context window of 32,768 tokens that I chose on purpose, and the <a href="chat-that-sends-only-your-words.html">second</a> built a chat that sends only the conversation, so that I know what a request to this model costs when nothing else is attached. Both of those posts ended at the same place: a model I can talk to, and nothing that lets it do anything. The missing piece has a name in the industry, a harness, and I want to explain what it is before I build one, partly because the word is used loosely and partly because the design choices become much easier to follow once the idea is clear.</p>
+        
+        <h2>The model on its own</h2>
+        
+        <p>A language model does one thing. It receives text and returns the text that is most likely to come next. It cannot open a file, run a command, remember yesterday's conversation, or even tell me what time it is, because none of those things are text. If I ask Gemma to read <code>notes.txt</code>, the most it can do is produce a plausible-looking sentence about reading <code>notes.txt</code>, which is why a model alone is better pictured as a very capable brain in a jar than as an assistant.</p>
+        
+        <h2>What the harness adds</h2>
+        
+        <p>A harness is the ordinary program wrapped around the model that supplies the hands, the notebook and the rules. The model decides what it would like to happen, and the harness is the part that makes it happen, or declines to. Claude Code is a harness around Claude, and my <code>gemma_chat.py</code> from the previous post is the thinnest possible one, since all it does is pass my words in and print the words that come out. Open WebUI is a harness as well, only a much larger one that I did not write, which is exactly why it arrived with 29 tool definitions I had never chosen.</p>
+        
+        <p>Almost every harness runs the same loop. It builds a prompt from the instructions, the conversation so far and a list of the tools the model may ask for, and it sends that prompt to the model. It then reads the reply to see whether it is a final answer or a request such as <code>read_file("notes.txt")</code>. When it is a request, the harness checks that the action is allowed, performs it, adds the result to the conversation, and calls the model again. The loop ends when the model gives a final answer or when a step limit is reached, which protects against a confused model repeating itself indefinitely.</p>
+        
+        <p>Around that loop sit a handful of supporting parts. Tools are the actions the model may request, such as reading a file or running a command. Permissions are the boundary around those tools, so that the model can ask for anything but the harness decides what is actually done. Context management decides what stays in the model's window as a conversation grows, which matters a great deal when the window is 32,768 tokens. Memory is notes written to disk that the harness places back into a later prompt, and logging is a record of every step so that I can see what happened and why. The important point is that the model never touches the computer directly, since it only produces text and the harness turns some of that text into actions.</p>
+        
+        <h2>What it could look like here</h2>
+        
+        <p>For my machine the first version should be deliberately small. I want a single Python program, using only the standard library as the chat page does, that takes a task, runs the loop against <code>gemma4:e2b</code> through Ollama, and saves the complete run to a file. A run would look roughly like this:</p>
+        
+        <pre><code>harness run "Summarize notes/ideas.txt in two sentences"
+        
+        harness  sends the task and the tool list to Gemma
+        Gemma    read_file("notes/ideas.txt")
+        harness  confirms the path is allowed, reads the file, returns the contents
+        Gemma    "The file lists three blog ideas..."   (final answer)
+        harness  prints the answer and saves the run to runs/2026-10-20-1.jsonl</code></pre>
+        
+        <p>That first version needs only four things: a command that starts a task, a short tool list that begins with a single <code>read_file</code> limited to one folder, the loop with a step limit, and the saved record of each run. Everything planned for later posts then becomes an extension of the same loop. Computer operations widen the tool list and define the boundary around it, memory adds saved notes to the prompt, threads become separate conversations with separate logs, and browser control is one more tool.</p>
+        
+        <h2>The part I do not know yet</h2>
+        
+        <p>The step I am least sure about is reading the model's reply. A large hosted model is very good at writing a tool request in exactly the expected format, but a 4.6 billion parameter model may wrap the request in extra commentary, misspell the tool name, or invent a tool that does not exist. There are two ways to ask for tool requests. Ollama offers native tool calling, where it formats the tool list and parses the reply on my behalf, provided the model handles it well. The alternative is to instruct the model to answer with a small block of JSON in ordinary text and to let the harness parse that block and recover from mistakes itself, which is more work but gives me full control over what happens when the model gets it wrong.</p>
+        
+        <p>I have not tested either approach, so I will not claim that one is better. The plan is to run the same small set of tasks through both and compare how often each produces a valid request, and the result will decide the design. I expect this to be the most useful part of the series, because it is the kind of detail that is invisible when a harness comes bundled with a large model.</p>
+        
+        <h2>What I am holding myself to</h2>
+        
+        <p>I have settled on a few rules before writing any code. The harness should be small enough to read in one sitting, with no framework between me and the loop. Every action should pass through one place where permissions are checked, so that the boundary is a single piece of code and not a habit scattered across the program. Every run should be written to disk in full, because a failure that cannot be replayed cannot be understood. And the harness should work with the network unplugged, which means it never needs to call anything other than the model on this machine.</p>
+        
+        <p>Nothing described here exists yet, and I would rather say so than imply otherwise. The next post builds the first version and reports what happened when a small model met a real tool loop.</p>
+
+        </div>
+    </div>
+</body>
+</html>

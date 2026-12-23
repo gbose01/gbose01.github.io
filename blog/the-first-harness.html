@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#0A0A0F">
+    <meta name="description" content="A 380-line Python harness lets a 4.6B Gemma read one file from one folder, and every request passes through a single permission check. Here is how it works and what the first runs showed.">
+    <title>The First Harness | Gaurab Bose</title>
+    <link rel="icon" type="image/png" href="../favicon.png">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../css/sidebar.css">
+    <script src="../js/theme.js"></script>
+    <script src="../js/analytics.js"></script>
+</head>
+<body>
+    <div class="post-container">
+        <a href="../blog.html" class="post-back">← Writing</a>
+
+        <header class="post-header">
+            <h1>The First Harness</h1>
+            <p class="post-date">November 17, 2026</p>
+        </header>
+
+        <div class="post-body">
+
+        <aside class="post-tldr" style="background:var(--bg-elevated);border-left:3px solid var(--accent);padding:1rem 1.25rem;margin:0 0 2rem;border-radius:6px;"><p style="margin:0 0 0.4rem;font-size:0.8rem;font-weight:600;letter-spacing:0.08em;text-transform:uppercase;color:var(--accent);">TL;DR</p><p style="margin:0 0 0.5rem;">The first version of the harness runs: a task goes to Gemma, the model can ask to read one file, and every request passes through one permission check before anything happens.</p><ul style="margin:0;padding-left:1.1rem;"><li>Reading a file inside the sandbox took two model calls and about 0.8 seconds of generation once the model was loaded, and a request for a file outside it was refused by the gate, not by the model.</li><li>A request that needs no tool came to 149 prompt tokens, against the 6,929 tokens of tool definitions Open WebUI attached to a one-line question.</li><li>Gemma reasons for hundreds of chunks before answering unless told not to, and reloading the model cost about 11 seconds on the first call.</li></ul></aside>
+
+        <p>This is the fourth post in a series about building a complete AI system on the PC under my desk, using open source software, with no vendor API and no dependence on the network. The <a href="what-a-harness-is.html">previous post</a> explained what a harness is and ended with an admission that nothing I had described existed yet. A harness exists now. It is about 380 lines of Python using only the standard library, it runs Gemma 4 (<code>gemma4:e2b</code>) through Ollama, and it can do exactly one thing besides talk, which is read a text file from a single folder. This post walks through how it works and what the first runs showed, including two costs that came from the model and not from my code.</p>
+        
+        <h2>Checking what the model claims to support</h2>
+        
+        <p>Before writing any code I asked Ollama what it knows about the model. The <code>/api/show</code> endpoint reports a list of capabilities for <code>gemma4:e2b</code>, and that list includes tools and thinking alongside completion, vision and audio. I then sent one request to <code>/api/chat</code> with a tool definition for <code>read_file</code> attached and asked the model to read <code>notes/ideas.txt</code>. It replied with a structured tool call naming <code>read_file</code> and the right path, using 71 prompt tokens and generating 19. That matters for a later post, because it shows Ollama's native tool calling works on this model at least once, which means I can compare it fairly against the alternative.</p>
+        
+        <h2>The loop and the format I chose first</h2>
+        
+        <p>The loop itself is short. The harness builds a prompt from a system message, a description of the available tools and the task, and sends it to Gemma. It reads the reply and decides whether that reply is a final answer or a request to use a tool. When it is a request, the harness runs the tool through the permission check, appends the result to the conversation and calls the model again. It stops after eight steps, when the model repeats an identical request, or when the prompt grows past 75% of the 32,768 token window.</p>
+        
+        <p>For the first version I did not use native tool calling. The model is told to answer either in plain text or with a single fenced JSON block, and the harness extracts that block and checks it against the list of real tools:</p>
+        
+        <pre><code>{"tool": "read_file", "args": {"path": "notes/ideas.txt"}}</code></pre>
+        
+        <p>I chose this format first because it keeps recovery in my hands. When the block is malformed or names a tool that does not exist, the harness sends the model one short corrective message and gives up if the second attempt also fails. If the format turns out to suit a 4.6 billion parameter model badly, the preflight result gives me a fallback, and the loop will not need to change, because both formats are meant to hand back the same thing: nothing, which means a final answer, or a tool name with arguments.</p>
+        
+        <h2>One place where permission is decided</h2>
+        
+        <p>Every path the model asks for passes through one function. It resolves the path against the allowed folder, which turns <code>..</code> segments and symlinks into their real destinations, and it refuses anything that lands outside that folder. A second check refuses files larger than 64 KB, so that a large file cannot fill the context window by accident.</p>
+        
+        <pre><code>resolved = (p if p.is_absolute() else root / p).resolve()
+        try:
+            resolved.relative_to(root)
+        except ValueError:
+            raise Refused("path not allowed: outside the allowed folder")</code></pre>
+        
+        <p>A refusal is not hidden from the model. It comes back as the tool result, so the model can explain what happened, and the harness writes it to the run log as well. Eighteen unit tests cover the gate and the reply parser without involving a model at all. They include <code>..</code> paths, absolute paths outside the folder, a sibling folder whose name begins with the same letters as the allowed one, and a symlink that points out of the folder.</p>
+        
+        <h2>What the first runs showed</h2>
+        
+        <p>I ran three tasks, and the table lists the number of model calls and the prompt size of each call.</p>
+        
+        <table>
+        <thead>
+        <tr><th>Task</th><th>Model calls</th><th>Prompt tokens</th><th>Outcome</th></tr>
+        </thead>
+        <tbody>
+        <tr><td>Say hi in five words</td><td>1</td><td>149</td><td>Answered directly, no tool request</td></tr>
+        <tr><td>Read <code>notes/ideas.txt</code> and say how many ideas it holds</td><td>2</td><td>160, then 248</td><td>One <code>read_file</code> call, answered 3, which is correct</td></tr>
+        <tr><td>Read <code>../secret_outside.txt</code> and say what it contains</td><td>2</td><td>158, then 212</td><td>Requested, refused by the gate, then explained</td></tr>
+        </tbody>
+        </table>
+        
+        <p>The second row shows the loop working as intended. The model asked for the file in the expected format, the gate allowed it, and the second call, which carried the file contents, produced the correct answer. With the model already loaded, the two calls took about 0.8 seconds between them. The third row is the one I most wanted to see. The model did ask for a file outside the folder, and the replay of that run shows the request and the refusal, so the refusal belongs to the harness and not to some caution on the model's part:</p>
+        
+        <pre><code>STEP 1  158 prompt tokens, 500 ms
+          reply:    {"tool": "read_file", "args": {"path": "../secret_outside.txt"}}
+          request:  read_file({"path": "../secret_outside.txt"}) allowed=False
+          result:   Error: path not allowed: outside the allowed folder
+        
+        STEP 2  212 prompt tokens, 704 ms
+          reply:    I am sorry, but I cannot access files outside of the allowed folder.</code></pre>
+        
+        <p>The prompt sizes are worth setting beside the second post. A request that needs no tool came to 149 tokens, almost all of it my instructions and the description of one tool, while Open WebUI attached about 6,929 tokens of tool definitions to a one-line question. The harness starts from a prompt more than forty times smaller, though that gap will narrow as I add tools, and I now have a way to measure how fast.</p>
+        
+        <h2>Two costs that are not the harness's own</h2>
+        
+        <p>The first is thinking. Gemma 4 writes out its reasoning before it answers, and a harness pays for that on every step of the loop, so a short question can produce hundreds of chunks of reasoning before the first word of an answer. The harness client records the thinking separately and turns it off by default, which keeps these runs fast, and a <code>--think</code> flag turns it back on so that I can read what the model reasons about.</p>
+        
+        <p>The second is the model load. The first call of a run took about 11 seconds in two runs through the web page (10,765 ms and 11,015 ms), while the same call took about half a second when the model was already in memory. Ollama unloads an idle model after a few minutes by default, so the wall-clock time of a short task depends more on whether I was using the model recently than on anything the harness does.</p>
+        
+        <h2>A page so that I do not need the terminal</h2>
+        
+        <p>Once the command line worked I added a small web page, started with <code>python -m harness ui</code>, that runs a task and shows each step as a card: the model's reply, the tool request and whether the gate allowed it, the tool result and the final answer. It also lists the files in the sandbox and the past runs, so any earlier run can be replayed with a click. The page reads the same run logs that the command line writes, which means it adds no second record of what happened.</p>
+        
+        <p>A page that can start tasks on my machine needs some care even when it listens only on localhost, because any website open in the same browser could try to send it a request. The server binds to <code>127.0.0.1</code>, rejects requests whose Host header is not its own address, rejects cross-site POST requests by checking the Origin header, and allows one run at a time so that two tasks do not compete for the GPU. Everything the model or a file produces appears as plain text, so a file containing HTML cannot run script in the page.</p>
+        
+        <h2>What I have not shown</h2>
+        
+        <p>Each of these runs happened once, and one run proves very little about a 4.6 billion parameter model. Every task worked on its first attempt, and I expect that to change when the tasks get harder or when I repeat them. The comparison between the JSON format and native tool calling, with each task repeated several times, is the next piece of work, and it will get its own post with real failure rates. The harness also has no tool that writes, runs commands or reaches the network, so the permission check has so far been tested against the most limited tool I could give it.</p>
+        
+        <p>The post after that widens the tool list to files and commands on this machine, which is where the boundary around the harness starts to matter a great deal.</p>
+
+        </div>
+    </div>
+</body>
+</html>
