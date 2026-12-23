@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#0A0A0F">
+    <meta name="description" content="A 4.6 GB file on my PC will explain the sky, write Python and draft an email, yet it contains no encyclopedia. Five interactive figures show what is actually in the file and how next-word prediction produces answers that look like knowledge.">
+    <title>Understanding LLMs from First Principles (with Visualizations) | Gaurab Bose</title>
+    <link rel="icon" type="image/png" href="../favicon.png">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../css/sidebar.css">
+    <script src="../js/theme.js"></script>
+    <script src="../js/analytics.js"></script>
+    <style>
+        .viz{background:var(--bg-elevated);border:1px solid var(--border);border-radius:10px;padding:18px 18px 14px;margin:28px 0;font-size:14px;line-height:1.5;color:var(--text);--pos:rgba(200,100,60,1);--neg:rgba(90,140,200,1)}
+        .viz-title{font-size:12px;font-weight:600;letter-spacing:0.08em;text-transform:uppercase;color:var(--accent);margin:0 0 10px}
+        .viz-cap{font-size:12px;color:var(--text-muted);margin:8px 0 0;line-height:1.5}
+        .post-body .viz p{margin:0}
+        .viz button{background:transparent;color:var(--text);border:1px solid var(--border-accent);border-radius:6px;padding:7px 14px;font:inherit;font-size:13px;cursor:pointer}
+        .viz button:hover{background:var(--accent-dim)}
+        .viz input[type=text]{width:100%;background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:6px;padding:8px 10px;font:inherit;font-size:14px;margin:0 0 12px}
+        .viz input[type=range]{accent-color:var(--accent);flex:1}
+        .viz .ctl{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:13px;color:var(--text-muted);margin:12px 0}
+        .viz .chip{display:inline-flex;flex-direction:column;align-items:center;gap:4px;margin:0 6px 8px 0;vertical-align:top}
+        .viz .tok{padding:4px 8px;border-radius:6px;background:var(--accent-dim);color:var(--accent);font-family:"SF Mono","Fira Code","Cascadia Code",monospace;font-size:12px;white-space:pre}
+        .viz .tok.tpl{background:var(--bg-tertiary);color:var(--text-muted);border:1px dashed var(--text-muted)}
+        .viz .vec{display:grid;grid-template-columns:repeat(4,8px);gap:1px}
+        .viz .vec i{width:8px;height:8px;display:block}
+        .viz .row{display:grid;grid-template-columns:78px 1fr;gap:10px;align-items:center;margin:0 0 9px;font-size:13px}
+        .viz .trk{height:12px;background:var(--bg-tertiary);border-radius:4px;overflow:hidden}
+        .viz .bar{height:100%;border-radius:4px;transition:width .15s;background:var(--accent)}
+        .viz .bar.g{background:var(--green)}
+        .viz .bar.n{background:var(--text-muted)}
+        .viz .sm{font-size:12px;color:var(--text-muted)}
+        .viz .box{border:1px solid var(--border);border-radius:8px;padding:10px 12px;font-size:14px;line-height:1.6;min-height:44px;background:var(--bg)}
+        .viz .svgwrap{overflow-x:auto}
+        .viz .g2{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:16px;align-items:start}
+        .viz .dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin:0 4px 0 12px;vertical-align:-1px}
+        @keyframes pop{from{background:var(--accent-glow)}to{background:transparent}}
+        .viz .hit{animation:pop .9s ease-out}
+        @media(max-width:560px){.viz .g2{grid-template-columns:minmax(0,1fr)}}
+        @media(prefers-reduced-motion:reduce){.viz .hit{animation:none}}
+        [data-theme="light"] .viz{--neg:rgba(40,100,170,1)}
+    </style>
+</head>
+<body>
+    <div class="post-container">
+        <a href="../blog.html" class="post-back">← Writing</a>
+
+        <header class="post-header">
+            <h1>Understanding LLMs from First Principles (with Visualizations)</h1>
+            <p class="post-date">September 15, 2026</p>
+        </header>
+
+        <div class="post-body">
+
+        <aside class="post-tldr" style="background:var(--bg-elevated);border-left:3px solid var(--accent);padding:1rem 1.25rem;margin:0 0 2rem;border-radius:6px;"><p style="margin:0 0 0.4rem;font-size:0.8rem;font-weight:600;letter-spacing:0.08em;text-transform:uppercase;color:var(--accent);">TL;DR</p><p style="margin:0 0 0.5rem;">A single 4.6 GB file running on my own PC can answer questions about almost anything, and this post explains what that file actually is.</p><ul style="margin:0;padding-left:1.1rem;"><li>The file holds about 4.6 billion adjustable numbers, and no text, facts or database.</li><li>Training tuned those numbers by guessing the next word across a very large amount of text, so they encode which words tend to follow which contexts.</li><li>Answers that look like knowledge come from repeating that single guess one word at a time.</li></ul></aside>
+
+        <p>I run Gemma 4 (<code>gemma4:e2b</code>) on the PC under my desk, through Ollama, on a Radeon RX 6600. After using it for a while, the download itself started to bother me. The model is a single file of 4.59 GB, and it will explain why the sky is blue, write a Python function and draft a polite email, which makes it tempting to imagine that the file is a compressed library holding a large part of what people have written. It is not, and the real mechanism is both simpler and stranger than that. This post explains it from the ground up, for people who use these tools every day and want a working mental model without the mathematics. The figures are interactive and run entirely in your browser, and the example throughout is the question I asked my local Gemma: why is the sky blue.</p>
+
+        <h2>What is actually in the file</h2>
+
+        <p>If you opened the file and looked inside, you would find no sentences, no facts and no index. It holds a very long list of numbers, about 4.6 billion of them according to Ollama, and these numbers are called weights. A reasonable picture is a mixing desk with 4.6 billion knobs, where the file records the position of every knob. No single knob corresponds to a fact, and no knob knows anything about the sky. What the knob positions do, taken together, is turn a piece of text into a prediction.</p>
+
+        <p>That prediction is the model's only job. Given the text so far, it produces odds for what comes next, one small piece of text at a time. Everything people use these models for, from conversation to code to summaries, is built by asking for that prediction repeatedly. The rest of this post follows one question through the process, and the first step is to turn the question into numbers.</p>
+
+        <h2>Turning words into numbers</h2>
+
+        <p>A model cannot read words, so the first step is to split the text into tokens, which are short pieces of words, and to wrap the conversation in a few special markers that tell the model who is speaking. When I asked my Gemma why the sky is blue, Ollama reported 21 prompt tokens, a handful for my words and the rest for those markers. Each token is then replaced by a list of numbers that acts as its coordinates, and the figure below shows 16 numbers per token as small colored squares. A real model uses thousands, but the idea is the same. Type your own sentence into the figure to see it split, keeping in mind that the split here is approximate, since Gemma's real tokenizer and template differ in detail.</p>
+
+        <div class="viz" role="group" aria-label="Figure 1: text to tokens to numbers">
+            <p class="viz-title">Figure 1 · Text becomes tokens, tokens become numbers</p>
+            <input type="text" id="f1in" value="why is the sky blue" maxlength="80" aria-label="Your prompt">
+            <div id="f1toks"></div>
+            <p class="viz-cap" id="f1cnt"></p>
+            <p class="viz-cap">Dashed chips are chat template markers. Orange squares are positive numbers and blue squares are negative, with stronger color meaning a larger value.</p>
+        </div>
+
+        <h2>Letting each word look back</h2>
+
+        <p>Numbers for individual words are not enough, because the meaning of a word depends on the words around it. The model therefore passes the lists through a stack of layers, and in each layer every word looks back at the words before it and pulls in information from the ones that matter most. This mechanism is called attention. In the figure, clicking a word shows how much it draws from each earlier word, and the words after it are hidden because the model reads left to right and cannot see ahead. The weights in this figure are invented to show the shape of the idea, and a real model does this many times in parallel in every layer. By the final layer, the list of numbers for the last word has become a summary of everything the model has read, shaped by what mattered for what comes next.</p>
+
+        <div class="viz" role="group" aria-label="Figure 2: attention">
+            <p class="viz-title">Figure 2 · Attention: click a word</p>
+            <div class="svgwrap"><svg viewBox="0 0 640 230" style="width:100%;min-width:520px;display:block" role="img"><title>Attention arcs</title><desc>Arcs from the selected word to earlier words, with thickness showing how much it draws from each.</desc><g id="f2g"></g></svg></div>
+            <p class="viz-cap" id="f2cap"></p>
+        </div>
+
+        <h2>Scoring every possible next word</h2>
+
+        <p>That final list is then compared with a stored list for every token the model knows, and the comparison produces a score for each one: the better two lists line up, the higher the score. The scores become odds, and the engine picks a token by rolling a die weighted by those odds. This is why the same question can produce different answers on different runs, and a setting called temperature controls how adventurous the roll is. The log from my own run showed Ollama using a temperature of 1.0 and a top-p of 0.95, which means it ignored the long tail of unlikely words and chose among the ones that together held 95 percent of the odds. The candidate words and scores in the figure are examples I made up, but the controls behave as they do in the real thing, so press the button several times at different temperatures and watch the choices.</p>
+
+        <div class="viz" role="group" aria-label="Figure 3: next-token odds">
+            <p class="viz-title">Figure 3 · Odds for the next word</p>
+            <div class="box" style="min-height:0;margin:0 0 12px">The sky looks blue because sunlight is <b id="f3c" style="color:var(--accent)">…</b></div>
+            <div id="f3d"></div>
+            <div class="ctl"><span style="min-width:84px">Temperature</span><input type="range" id="f3t" min="0.1" max="2" step="0.1" value="1" aria-label="Temperature"><span id="f3tl" style="min-width:30px;text-align:right">1.0</span></div>
+            <div class="ctl"><label style="display:flex;gap:8px;align-items:center;cursor:pointer"><input type="checkbox" id="f3p" checked> top-p 0.95, the setting Ollama logged for my run</label></div>
+            <button id="f3r">Sample a token</button>
+        </div>
+
+        <h2>Repeating until it is done</h2>
+
+        <p>The chosen token is added to the text, and the whole process runs again to pick the one after it. The model does not plan a sentence in advance. It commits to one piece at a time, and the result is coherent because each choice is made with everything before it in view. My Gemma produced 1,102 tokens for the sky question in about 24 seconds, roughly 45 a second on a Radeon RX 6600. About half of those tokens were a thinking phase, where Gemma 4 writes out its reasoning before the answer, which also explained why a small chat page I wrote for it looked blank at first, since it displayed only the answer. The figure below replays a shortened version, with the share of the 32,768-token context window in use growing as the text does.</p>
+
+        <div class="viz" role="group" aria-label="Figure 4: generation loop">
+            <p class="viz-title">Figure 4 · One token at a time</p>
+            <div class="ctl" style="margin-top:0"><button id="f4go">Generate</button><span id="f4st"></span></div>
+            <p class="sm" style="margin:0 0 4px;font-size:12px;color:var(--text-muted)">Thinking</p>
+            <div class="box" id="f4th" style="color:var(--text-muted);font-style:italic;margin-bottom:10px"></div>
+            <p class="sm" style="margin:0 0 4px;font-size:12px;color:var(--text-muted)">Answer</p>
+            <div class="box" id="f4an"></div>
+            <div style="margin-top:12px"><div class="trk" style="height:8px"><div class="bar" id="f4bar" style="width:0%;background:var(--green)"></div></div><p class="viz-cap" id="f4lab" style="margin-top:4px"></p></div>
+            <p class="viz-cap">A shortened, slowed-down example, not my actual output. In my real run, the model made 1,102 tokens in about 24 seconds.</p>
+        </div>
+
+        <h2>How numbers learned about the sky</h2>
+
+        <p>The part that surprised me most is how these numbers ever came to encode anything. Nobody typed in the fact that blue light scatters more than red. The numbers started out random, and then training showed the model passages of real text with the next word hidden. It guessed, the guess was compared with the actual word, and every number was nudged by a tiny amount in the direction that would have made the correct word a little more likely. Repeated across a vast amount of text, those tiny nudges added up.</p>
+
+        <p>The final figure is a two-dimensional toy of this. Each candidate word is a point, the orange arrow is the model's summary of the text after "sky", and a word's score is how far its point sits along the arrow. The toy's training data says that after "sky" the next word is "looks" 55 percent of the time, "is" 30 percent and "blue" 15 percent, and never "banana" or "pizza". Press train, and the three real words swing toward the arrow while the two impossible ones are pushed away. Nothing in the process says that sky and blue belong together. Their points end up close because the data kept rewarding that arrangement, so meaning turns out to be a matter of geometry, of which points sit near which. A real model has thousands of dimensions instead of two and billions of such nudges, but the mechanism is the same.</p>
+
+        <div class="viz" role="group" aria-label="Figure 5: toy training">
+            <p class="viz-title">Figure 5 · A toy model learning what follows "sky"</p>
+            <div class="g2">
+                <div>
+                    <svg viewBox="0 0 360 360" style="width:100%;display:block" role="img"><title>Words as points</title><desc>An arrow for the context after sky and points for candidate next words. A word's score is how far it lies along the arrow.</desc><g id="f5sv"></g></svg>
+                    <p class="viz-cap"><span class="dot" style="background:var(--green);margin-left:0"></span>follows "sky" in the data<span class="dot" style="border:1.5px solid var(--text-muted)"></span>never follows it<span class="dot" style="background:var(--accent)"></span>context</p>
+                </div>
+                <div>
+                    <p style="font-size:13px;font-weight:600;margin:0 0 8px">Odds for the next word after "sky"</p>
+                    <div id="f5rows"></div>
+                    <p class="viz-cap">Score is how far the word's point sits along the orange arrow, scaled by the arrow's length. The odds come from the scores.</p>
+                </div>
+            </div>
+            <div class="ctl"><button id="f5b1">Train 1 step</button><button id="f5b100">Train 100 steps</button><button id="f5br">Reset</button></div>
+            <p style="font-size:14px;margin:0" id="f5st"></p>
+            <p class="viz-cap" id="f5ls"></p>
+        </div>
+
+        <h2>So is the knowledge in the file</h2>
+
+        <p>Not in the sense of stored facts, and the distinction explains much of how these models behave. The 4.6 GB holds a compressed pattern of how text tends to continue, and that pattern is rich enough that continuing a question about the sky usually produces the correct explanation. The model can reproduce a passage that appeared very often in its training text, but it is closer to a skilled improviser than to a library. Several familiar behaviors follow from this. The model can be fluent and wrong, because it produces a likely continuation and does not look anything up. It tends to know less about topics that were rare in its training text. And it learns nothing from our conversation, since the weights stay fixed while we talk, which is why anything it should remember has to be written down and placed back into the prompt by a program around it.</p>
+
+        <p>That last point is where much of the practical work around these models sits. A model that only predicts text needs a surrounding program to read files, run commands and keep notes, and understanding what sits inside the 4.6 GB makes it easier to see what has to be added, and what no amount of cleverness inside the file can provide.</p>
+
+        </div>
+    </div>
+
+<script>
+(function(){
+function mk(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
+function $(id){return document.getElementById(id)}
+function hash(s){var h=2166136261;for(var i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0}
+function mul(a){return function(){a|=0;a=a+0x6D2B79F5|0;var t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+var reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* Figure 1 */
+var PRE=['<bos>','<start_of_turn>','user','\u23CE'],POST=['<end_of_turn>','\u23CE','<start_of_turn>','model','\u23CE'];
+function chip(t,tpl){var c=mk('span','chip');c.appendChild(mk('span','tok'+(tpl?' tpl':''),t.replace(/ /g,'\u2581')));var v=mk('span','vec'),r=mul(hash(t));for(var i=0;i<16;i++){var x=r()*2-1,s=mk('i');s.style.background=(x>0?'rgba(200,100,60,':'rgba(90,140,200,')+Math.abs(x).toFixed(2)+')';v.appendChild(s)}c.appendChild(v);return c}
+function split(text){var out=[];text.trim().split(/\s+/).filter(Boolean).forEach(function(w,i){var p=i?' ':'';if(w.length<=6){out.push(p+w);return}var k=0;while(k<w.length){var n=k===0?5:4;out.push((k===0?p:'')+w.slice(k,k+n));k+=n}});return out}
+function f1(){var box=$('f1toks');box.textContent='';var w=split($('f1in').value);PRE.forEach(function(t){box.appendChild(chip(t,1))});w.forEach(function(t){box.appendChild(chip(t,0))});POST.forEach(function(t){box.appendChild(chip(t,1))});$('f1cnt').textContent=w.length+' pieces of your text plus '+(PRE.length+POST.length)+' template markers gives '+(w.length+PRE.length+POST.length)+' tokens in this demo. Ollama counted 21 for "why is the sky blue", so the real split and template differ a little.'}
+$('f1in').addEventListener('input',f1);f1();
+
+/* Figure 2 */
+var AW=['The','sky','looks','blue','because','sunlight','is'];
+var W=[[1],[.35,.65],[.10,.55,.35],[.05,.45,.20,.30],[.04,.20,.14,.50,.12],[.03,.18,.05,.17,.22,.35],[.02,.14,.03,.12,.17,.40,.12]];
+var selA=6;
+function f2(){var g='',i=selA,y0=150;
+for(var j=0;j<=i;j++){var w=W[i][j],cx=20+j*88+40,cxi=20+i*88+40,sw=(1+w*11).toFixed(1),op=(.3+w*.7).toFixed(2);
+if(j===i){g+='<path d="M'+(cx-12)+' '+y0+'C'+(cx-26)+' '+(y0-36)+','+(cx+26)+' '+(y0-36)+','+(cx+12)+' '+y0+'" fill="none" style="stroke:var(--accent)" stroke-linecap="round" stroke-width="'+sw+'" opacity="'+op+'"/>'}
+else{var d=i-j,cy=y0-(40+d*20),mx=(cx+cxi)/2;g+='<path d="M'+cxi+' '+y0+'Q'+mx+' '+cy+' '+cx+' '+y0+'" fill="none" style="stroke:var(--accent)" stroke-linecap="round" stroke-width="'+sw+'" opacity="'+op+'"/>'}}
+for(var k=0;k<AW.length;k++){var x=20+k*88,fut=k>i,sel=k===i;
+g+='<g style="cursor:pointer" onclick="window.__f2sel('+k+')" opacity="'+(fut?0.35:1)+'"><rect x="'+x+'" y="154" width="80" height="34" rx="6" style="fill:'+(sel?'var(--accent-dim)':'var(--bg-tertiary)')+';stroke:'+(sel?'var(--accent)':'var(--border)')+'" stroke-width="'+(sel?1.5:1)+'"/><text x="'+(x+40)+'" y="171" text-anchor="middle" dominant-baseline="central" style="fill:var(--text);font-size:14px;font-weight:'+(sel?600:400)+'">'+AW[k]+'</text></g><text x="'+(x+40)+'" y="212" text-anchor="middle" style="fill:var(--text-muted);font-size:12px">'+(fut?'hidden':Math.round(W[i][k]*100)+'%')+'</text>'}
+$('f2g').innerHTML=g;var m=0,mj=0;for(var q=0;q<i;q++){if(W[i][q]>m){m=W[i][q];mj=q}}
+$('f2cap').textContent=i===0?'The first word has nothing before it, so it only sees itself.':'Reading "'+AW[i]+'", the earlier word it draws on most is "'+AW[mj]+'" ('+Math.round(m*100)+'%). A real model repeats this with many separate attention heads in every layer.'}
+window.__f2sel=function(k){selA=k;f2()};f2();
+
+/* Figure 3 */
+var C=[['scattered',4.2],['split',3.0],['absorbed',2.4],['reflected',2.1],['bent',1.6],['refracted',1.4],['blue',0.3],['pizza',-3]];
+function probs(){var T=parseFloat($('f3t').value),e=C.map(function(c){return Math.exp(c[1]/T)}),s=e.reduce(function(a,b){return a+b},0),p=e.map(function(x){return x/s});
+if($('f3p').checked){var idx=p.map(function(v,i){return i}).sort(function(a,b){return p[b]-p[a]}),cum=0,keep={};for(var n=0;n<idx.length;n++){keep[idx[n]]=1;cum+=p[idx[n]];if(cum>=.95)break}p=p.map(function(v,i){return keep[i]?v:0});var t=p.reduce(function(a,b){return a+b},0);p=p.map(function(v){return v/t})}return p}
+function f3(){var p=probs(),box=$('f3d');box.textContent='';$('f3tl').textContent=parseFloat($('f3t').value).toFixed(1);
+C.forEach(function(c,i){var r=mk('div','row'),t=mk('span',null,c[0]),tr=mk('div','trk'),b=mk('div','bar');b.style.width=(p[i]*100).toFixed(1)+'%';if(p[i]===0){t.style.textDecoration='line-through';t.style.color='var(--text-muted)'}tr.appendChild(b);var w=mk('div');w.appendChild(tr);w.appendChild(mk('div','sm',(p[i]*100).toFixed(1)+'%'));r.appendChild(t);r.appendChild(w);box.appendChild(r)})}
+$('f3t').addEventListener('input',f3);$('f3p').addEventListener('change',f3);f3();
+$('f3r').addEventListener('click',function(){var p=probs(),r=Math.random(),a=0,k=0;for(var i=0;i<p.length;i++){a+=p[i];if(r<=a){k=i;break}}var el=$('f3c');el.textContent=C[k][0];el.classList.remove('hit');void el.offsetWidth;el.classList.add('hit')});
+
+/* Figure 4 */
+var TH=['The',' user',' asks',' why',' the',' sky',' is',' blue','.',' Key',' idea',':',' Rayleigh',' scattering','.'];
+var AN=['Sunlight',' looks',' white',',',' but',' it',' holds',' every',' color','.',' Air',' molecules',' scatter',' blue',' light',' far',' more',' than',' red',',',' so',' blue',' reaches',' your',' eyes',' from',' the',' whole',' sky','.'];
+var tm4=null;
+function run4(){if(tm4)clearInterval(tm4);var n=0,all=TH.concat(AN),th=$('f4th'),an=$('f4an');th.textContent='';an.textContent='';
+function tick(){if(n>=all.length){clearInterval(tm4);tm4=null;$('f4st').textContent='Done after '+n+' tokens.';return}
+if(n<TH.length)th.textContent+=all[n];else an.textContent+=all[n];n++;var ctx=21+n;$('f4st').textContent='Step '+n+': reads '+ctx+' tokens (older ones cached), picks 1 more';$('f4bar').style.width=Math.max(.6,ctx/32768*100)+'%';$('f4lab').textContent='Context used: '+ctx+' of 32,768 tokens'}
+if(reduce){while(n<all.length)tick();return}
+tm4=setInterval(tick,90)}
+$('f4go').addEventListener('click',run4);
+$('f4lab').textContent='Context used: 21 of 32,768 tokens (just the prompt)';
+
+/* Figure 5 */
+var N=['looks','is','blue','banana','pizza'],Q=[.55,.30,.15,0,0];
+var W0=[[-.8,.6],[.1,.9],[-.6,-.7],[.7,-.8],[-.2,-1.0]],C0=[.9,-.4];
+var V,c,steps,last,tm5=null;
+function reset5(){if(tm5){clearInterval(tm5);tm5=null}V=W0.map(function(a){return a.slice()});c=C0.slice();steps=0;last=null;f5()}
+function sm(){var s=V.map(function(w){return c[0]*w[0]+c[1]*w[1]}),m=Math.max.apply(null,s),e=s.map(function(x){return Math.exp(x-m)}),t=e.reduce(function(a,b){return a+b},0);return{s:s,p:e.map(function(x){return x/t})}}
+function clamp(v){var l=Math.sqrt(v[0]*v[0]+v[1]*v[1]);if(l>2.1){v[0]*=2.1/l;v[1]*=2.1/l}}
+function step(){var r=Math.random(),a=0,y=0;for(var i=0;i<Q.length;i++){a+=Q[i];if(r<=a){y=i;break}}
+var o=sm(),lr=.15,gc=[0,0];for(var j=0;j<N.length;j++){var d=o.p[j]-(j===y?1:0);gc[0]+=d*V[j][0];gc[1]+=d*V[j][1];V[j][0]-=lr*d*c[0];V[j][1]-=lr*d*c[1]}
+c[0]-=lr*gc[0];c[1]-=lr*gc[1];clamp(c);V.forEach(clamp);steps++;last={y:y,p:o.p[y]}}
+function X(x){return 180+x*80}function Y(y){return 180-y*80}
+function f5(){var o=sm(),g='',cl=Math.sqrt(c[0]*c[0]+c[1]*c[1])||1,ux=c[0]/cl,uy=c[1]/cl;
+g+='<circle cx="180" cy="180" r="80" fill="none" style="stroke:var(--border)" stroke-width="1"/><circle cx="180" cy="180" r="160" fill="none" style="stroke:var(--border)" stroke-width="1"/>';
+g+='<line x1="'+X(-2.2*ux)+'" y1="'+Y(-2.2*uy)+'" x2="'+X(2.2*ux)+'" y2="'+Y(2.2*uy)+'" style="stroke:var(--accent)" stroke-width="1" stroke-dasharray="4 4" opacity=".6"/>';
+for(var i=0;i<N.length;i++){var w=V[i],pr=w[0]*ux+w[1]*uy,px=pr*ux,py=pr*uy;g+='<line x1="'+X(w[0])+'" y1="'+Y(w[1])+'" x2="'+X(px)+'" y2="'+Y(py)+'" style="stroke:var(--text-muted)" stroke-width="1" stroke-dasharray="2 3"/><circle cx="'+X(px)+'" cy="'+Y(py)+'" r="2.5" style="fill:var(--accent)"/>'}
+g+='<line x1="180" y1="180" x2="'+X(c[0])+'" y2="'+Y(c[1])+'" style="stroke:var(--accent)" stroke-width="3" stroke-linecap="round"/><circle cx="'+X(c[0])+'" cy="'+Y(c[1])+'" r="6" style="fill:var(--accent)"/>';
+for(var k=0;k<N.length;k++){var v=V[k],real=Q[k]>0,st=real?'fill:var(--green);stroke:var(--green)':'fill:var(--bg-elevated);stroke:var(--text-muted)',ring=last&&last.y===k?'<circle cx="'+X(v[0])+'" cy="'+Y(v[1])+'" r="12" fill="none" style="stroke:var(--accent)" stroke-width="1.5"/>':'';
+g+='<line x1="180" y1="180" x2="'+X(v[0])+'" y2="'+Y(v[1])+'" style="stroke:'+(real?'var(--green)':'var(--text-muted)')+'" stroke-width="1" opacity=".5"/><circle cx="'+X(v[0])+'" cy="'+Y(v[1])+'" r="6" style="'+st+'" stroke-width="1.5"/>'+ring+'<text x="'+(X(v[0])+9)+'" y="'+(Y(v[1])-8)+'" style="fill:var(--text);font-size:12px">'+N[k]+'</text>'}
+g+='<circle cx="180" cy="180" r="2" style="fill:var(--text-muted)"/><text x="'+(X(c[0])+9)+'" y="'+(Y(c[1])+28)+'" style="fill:var(--accent);font-size:12px">after "sky"</text>';
+$('f5sv').innerHTML=g;
+var rows=$('f5rows');rows.textContent='';
+for(var m=0;m<N.length;m++){var r=mk('div','row'),nm=mk('span',null,N[m]),w=mk('div'),tr=mk('div','trk'),b=mk('div','bar '+(Q[m]>0?'g':'n'));b.style.width=(o.p[m]*100).toFixed(1)+'%';tr.appendChild(b);w.appendChild(tr);w.appendChild(mk('div','sm',(o.p[m]*100).toFixed(0)+'%, score '+o.s[m].toFixed(2)));r.appendChild(nm);r.appendChild(w);rows.appendChild(r)}
+var loss=0;for(var q=0;q<N.length;q++){if(Q[q]>0)loss-=Q[q]*Math.log(Math.max(o.p[q],1e-9))}
+$('f5st').textContent=steps===0?'Untrained: the arrow and the points are placed at random, so the odds are close to a guess.':'Step '+steps+': the last example sentence continued with "'+N[last.y]+'", which the model had rated '+(last.p*100).toFixed(0)+'%.';
+$('f5ls').textContent='Error against the data after '+steps+' steps: '+loss.toFixed(2)+'. Lower means the odds match how often each word really follows "sky" in this toy data (looks 55%, is 30%, blue 15%).'}
+$('f5b1').addEventListener('click',function(){step();f5()});
+$('f5b100').addEventListener('click',function(){if(tm5)clearInterval(tm5);if(reduce){for(var i=0;i<100;i++)step();f5();return}var n=0;tm5=setInterval(function(){for(var i=0;i<5;i++)step();f5();n+=5;if(n>=100){clearInterval(tm5);tm5=null}},50)});
+$('f5br').addEventListener('click',reset5);
+reset5();
+})();
+</script>
+</body>
+</html>
