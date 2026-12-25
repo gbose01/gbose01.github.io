@@ -133,7 +133,20 @@ def gemma_harness(c):
     c.line(22, 27, 42, 27, INK, 2.5)
 
 
+def wick(c):
+    # A candle (the wick) whose amber flame lights the climb; stepped ledges rise beside it
+    c.circle(32, 19, 11, fill=mix(AMBER, 0.22))
+    c.poly([(32, 9), (37.5, 19), (35, 25), (29, 25), (26.5, 19)], AMBER)
+    c.line(32, 25, 32, 30, INK, 2.5)
+    c.rect(25, 30, 14, 22, stroke=INK, sw=2.5, radius=2.5)
+    faint = mix(INK, 0.35)
+    c.line(10, 50, 18, 50, faint, 2.5)
+    c.line(46, 41, 54, 41, faint, 2.5)
+    c.line(10, 32, 16, 32, faint, 2.5)
+
+
 ICONS = {
+    "wick": wick,
     "grove-keepers": grove_keepers,
     "metacode": metacode,
     "nemotron-challenge": nemotron_challenge,
