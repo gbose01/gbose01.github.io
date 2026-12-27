@@ -4,106 +4,41 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="description" content="Writing, Gaurab Bose">
-    <meta name="theme-color" content="#0A0A0F">
+    <meta name="theme-color" content="#0B0D14">
     <title>Writing | Gaurab Bose</title>
     <link rel="icon" type="image/png" href="favicon.png">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=JetBrains+Mono:wght@400;500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="css/sidebar.css">
+    <link rel="stylesheet" href="css/lab-base.css">
+    <link rel="stylesheet" href="css/lab-pages.css">
     <script src="js/theme.js"></script>
     <script src="js/analytics.js"></script>
-    <style>
-        .layout {
-            display: block;
-            max-width: 760px;
-            margin: 0 auto;
-            padding: 60px 24px;
-        }
-        .sidebar { display: none; }
-
-        .page-header {
-            margin-bottom: 48px;
-        }
-
-        .back-link {
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            font-size: 13px;
-            font-weight: 500;
-            color: var(--text-muted);
-            text-decoration: none;
-            margin-bottom: 32px;
-            transition: color 0.2s ease;
-        }
-        .back-link:hover { color: var(--accent); }
-
-        .page-header h1 {
-            font-size: 40px;
-            letter-spacing: -1.5px;
-            margin-bottom: 12px;
-        }
-
-        .page-header p {
-            font-size: 16px;
-            color: var(--text-muted);
-        }
-
-        .blog-list {
-            display: flex;
-            flex-direction: column;
-            gap: 0;
-        }
-
-        .blog-item {
-            padding: 22px 0;
-            border-bottom: 1px solid var(--border);
-            display: grid;
-            grid-template-columns: 1fr auto;
-            gap: 8px 24px;
-            align-items: start;
-        }
-
-        .blog-item:last-child { border-bottom: none; }
-
-        .blog-item:hover .blog-title { color: var(--accent); }
-
-        .blog-title {
-            font-size: 16px;
-            font-weight: 500;
-            color: var(--text);
-            text-decoration: none;
-            line-height: 1.4;
-            transition: color 0.2s ease;
-            grid-column: 1;
-            grid-row: 1;
-        }
-
-        .blog-teaser {
-            font-size: 13px;
-            color: var(--text-muted);
-            line-height: 1.5;
-            margin-top: 4px;
-            grid-column: 1;
-            grid-row: 2;
-        }
-
-        .blog-date {
-            font-size: 12px;
-            color: var(--text-muted);
-            white-space: nowrap;
-            font-variant-numeric: tabular-nums;
-            grid-column: 2;
-            grid-row: 1;
-            padding-top: 3px;
-        }
-    </style>
 </head>
 <body>
+<div class="site-chrome">
+    <header class="topbar">
+        <a class="brand" href="index.html" aria-label="gbose.dev home">
+            <span class="brand-mark" aria-hidden="true">gb</span>
+            <span class="muted">~/</span><b>gbose.dev</b><span class="cursor" aria-hidden="true"></span>
+        </a>
+        <nav class="topnav" aria-label="Main">
+            <a href="projects.html"><span>[1]</span>lab</a>
+            <a href="index.html#job"><span>[2]</span>day-job</a>
+            <a href="blog.html" aria-current="page"><span>[3]</span>writing</a>
+            <a href="games/"><span>[4]</span>games</a>
+            <a href="https://linkedin.com/in/gbose" target="_blank" rel="noopener noreferrer">linkedin ↗</a>
+            <a class="ext" href="https://github.com/gbose01" target="_blank" rel="noopener noreferrer">github ↗</a>
+        </nav>
+    </header>
+</div>
     <div class="layout">
 
         <div class="page-header">
-            <a href="index.html" class="back-link">← Home</a>
-            <h1>Writing</h1>
+            <p class="prompt">$ ls -lt ~/writing</p>
+            <h1>Writing<span class="accent">.</span></h1>
+            <svg class="squiggle" viewBox="0 0 300 18" aria-hidden="true"><path d="M2 12 C 30 2, 50 2, 75 10 S 120 18, 150 9 S 200 1, 225 10 S 270 17, 298 6" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>
             <p>Thoughts on AI, product, and building things with agents.</p>
         </div>
 
@@ -225,5 +160,15 @@
         </footer>
 
     </div>
+<div class="site-chrome">
+    <footer class="site-footer">
+        <span>-- EOF --  © 2026 Gaurab Bose · hand-herded by agents</span>
+        <nav aria-label="Social">
+            <a href="https://github.com/gbose01" target="_blank" rel="noopener noreferrer">github</a>
+            <a href="https://linkedin.com/in/gbose" target="_blank" rel="noopener noreferrer">linkedin</a>
+            <a href="mailto:gaurab.bose@gmail.com">email</a>
+        </nav>
+    </footer>
+</div>
 </body>
 </html>

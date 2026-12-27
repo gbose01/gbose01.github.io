@@ -4,70 +4,85 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="description" content="Browser-playable games from Gaurab Bose's Dev Lab.">
-    <meta name="theme-color" content="#0A0A0F">
+    <meta name="theme-color" content="#0B0D14">
     <meta property="og:title" content="Games | Gaurab Bose">
     <meta property="og:description" content="Browser-playable games from the Dev Lab.">
     <title>Games | Gaurab Bose</title>
     <link rel="icon" type="image/png" href="../favicon.png">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="../css/games.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=JetBrains+Mono:wght@400;500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../css/sidebar.css">
+    <link rel="stylesheet" href="../css/lab-base.css">
+    <link rel="stylesheet" href="../css/lab-pages.css">
     <script src="../js/theme.js"></script>
     <script src="../js/analytics.js"></script>
 </head>
 <body>
-    <div class="shell">
-        <div class="topbar">
-            <a class="back" href="../index.html#lab">← Home</a>
+<div class="site-chrome">
+    <header class="topbar">
+        <a class="brand" href="../index.html" aria-label="gbose.dev home">
+            <span class="brand-mark" aria-hidden="true">gb</span>
+            <span class="muted">~/</span><b>gbose.dev</b><span class="cursor" aria-hidden="true"></span>
+        </a>
+        <nav class="topnav" aria-label="Main">
+            <a href="../projects.html"><span>[1]</span>lab</a>
+            <a href="../index.html#job"><span>[2]</span>day-job</a>
+            <a href="../blog.html"><span>[3]</span>writing</a>
+            <a href="./" aria-current="page"><span>[4]</span>games</a>
+            <a href="https://linkedin.com/in/gbose" target="_blank" rel="noopener noreferrer">linkedin ↗</a>
+            <a class="ext" href="https://github.com/gbose01" target="_blank" rel="noopener noreferrer">github ↗</a>
+        </nav>
+    </header>
+</div>
+
+<main class="games-page">
+    <header class="page-header">
+        <p class="prompt">$ ./play --list</p>
+        <h1>Games<span class="accent">.</span></h1>
+        <svg class="squiggle" viewBox="0 0 300 18" aria-hidden="true"><path d="M2 12 C 30 2, 50 2, 75 10 S 120 18, 150 9 S 200 1, 225 10 S 270 17, 298 6" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>
+        <p>Small games built on nights and weekends, with no install and no store account. Tap a cartridge to play; progress saves in each game's browser tab.</p>
+    </header>
+
+    <div class="game-grid">
+        <a class="game-card" href="https://playgrovekeepers.gbose.dev" target="_blank" rel="noopener noreferrer">
+            <div class="spec-meta"><span>CART-01 · 2026</span><span class="live">● PLAYABLE</span></div>
+            <img src="../icons/projects/grove-keepers-128.png" alt="" width="64" height="64">
+            <h2>Grove Keepers</h2>
+            <p class="meta">#godot4 #tower-defense #ai-built</p>
+            <p class="desc">Defend a living grove with elemental totems on concentric rings. Place before each wave and combat resolves itself. Portrait layout, so it plays best on a phone but works on desktop.</p>
+            <span class="play">▶ play</span>
+        </a>
+
+        <a class="game-card" href="https://wick-play.pages.dev" target="_blank" rel="noopener noreferrer">
+            <div class="spec-meta"><span>CART-02 · 2026</span><span class="live">● PLAYABLE</span></div>
+            <img src="../icons/projects/wick-128.png" alt="" width="64" height="64">
+            <h2>Wick</h2>
+            <p class="meta">#canvas #endless-climber #works-offline</p>
+            <p class="desc">Climb a procedurally generated tower ahead of a rising dark. One thumb: jump, dash, bounce off walls, and grab shields, wings and rockets on the way up. Plays offline once loaded.</p>
+            <span class="play">▶ play</span>
+        </a>
+
+        <div class="game-card is-soon">
+            <div class="spec-meta"><span>CART-03 · TBD</span><span>LOADING…</span></div>
+            <div class="slot" aria-hidden="true">?</div>
+            <h2>Next game</h2>
+            <p class="meta">#coming-later</p>
+            <p class="desc">More experiments land here as they ship. The <a href="../projects.html">Dev Lab</a> on the main site shows what is in progress.</p>
+            <span class="play">insert coin</span>
         </div>
-
-        <p class="kicker">Dev Lab · Games</p>
-        <h1>Games in your browser</h1>
-        <p class="lead">Small games built nights and weekends — no install, no store account. Tap a card to play. Progress saves in each game's browser tab.</p>
-        <p class="stat">2 live · more coming</p>
-
-        <div class="grid">
-            <a class="card" href="https://playgrovekeepers.gbose.dev" target="_blank" rel="noopener noreferrer">
-                <img src="../icons/projects/grove-keepers-128.png" alt="" width="64" height="64">
-                <div class="body">
-                    <h2>Grove Keepers</h2>
-                    <p class="meta">2026 · Godot 4 · Tower defense</p>
-                    <p class="desc">Defend a living grove with elemental totems on concentric rings. Place before each wave; combat auto-resolves. Portrait layout — best on phone, works on desktop.</p>
-                    <div class="badges">
-                        <span class="badge live">Playable now</span>
-                        <span class="badge">Godot</span>
-                        <span class="badge">AI-built</span>
-                    </div>
-                </div>
-            </a>
-
-            <a class="card" href="https://wick-play.pages.dev" target="_blank" rel="noopener noreferrer">
-                <img src="../icons/projects/wick-128.png" alt="" width="64" height="64">
-                <div class="body">
-                    <h2>Wick</h2>
-                    <p class="meta">2026 · HTML5 canvas · Endless climber</p>
-                    <p class="desc">Climb a procedurally generated tower ahead of a rising dark. One thumb: jump, dash, bounce off walls, and grab power-ups like shields, wings and rockets on the way up. Plays offline once loaded.</p>
-                    <div class="badges">
-                        <span class="badge live">Playable now</span>
-                        <span class="badge">Works offline</span>
-                        <span class="badge">AI-built</span>
-                    </div>
-                </div>
-            </a>
-
-            <div class="card is-soon" aria-hidden="true">
-                <div class="card-placeholder">?</div>
-                <div class="body">
-                    <h2>Next game</h2>
-                    <p class="meta">TBD</p>
-                    <p class="desc">More experiments land here as they ship. Follow the Dev Lab on the main site for updates.</p>
-                    <div class="badges">
-                        <span class="badge soon">Coming later</span>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <p class="foot">Built by <a href="../index.html">Gaurab Bose</a> · <a href="../blog/building-grove-keepers.html">how Grove Keepers was made</a></p>
     </div>
+</main>
+
+<div class="site-chrome">
+    <footer class="site-footer">
+        <span>-- EOF --  © 2026 Gaurab Bose · hand-herded by agents</span>
+        <nav aria-label="Social">
+            <a href="https://github.com/gbose01" target="_blank" rel="noopener noreferrer">github</a>
+            <a href="https://linkedin.com/in/gbose" target="_blank" rel="noopener noreferrer">linkedin</a>
+            <a href="mailto:gaurab.bose@gmail.com">email</a>
+        </nav>
+    </footer>
+</div>
 </body>
 </html>
