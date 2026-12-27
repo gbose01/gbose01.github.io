@@ -223,10 +223,21 @@ a.game-card:hover { text-decoration: none; border-color: var(--accent); transfor
     color: var(--muted); padding-bottom: 14px; margin-bottom: 16px; border-bottom: 1px dashed var(--line);
 }
 .game-card .spec-meta .live { color: var(--green); }
-.game-card img, .game-card .slot {
-    width: 64px; height: 64px; border-radius: 12px; background: var(--surface-2); margin-bottom: 14px;
+.game-card { overflow: hidden; }
+.game-cover {
+    display: block; width: calc(100% + 40px); max-width: none; height: auto; margin: -20px -20px 18px;
+    aspect-ratio: 4 / 3; object-fit: cover; object-position: center top;
+    background: var(--surface-2); border-bottom: 1.5px solid var(--line);
 }
-.game-card .slot { display: flex; align-items: center; justify-content: center; font-family: var(--display); font-size: 30px; font-weight: 700; color: var(--muted); border: 1.5px dashed var(--line); }
+.game-cover.pixel { image-rendering: pixelated; }
+a.game-card:hover .game-cover { border-bottom-color: var(--accent); }
+.game-cover.slot {
+    display: flex; align-items: center; justify-content: center;
+    background:
+        repeating-linear-gradient(0deg, color-mix(in srgb, var(--muted) 14%, transparent) 0 2px, transparent 2px 5px),
+        var(--surface-2);
+    font-family: var(--mono); font-size: 14px; font-weight: 700; letter-spacing: 3px; color: var(--muted);
+}
 .game-card h2 { margin: 0 0 6px; font-size: 24px; font-weight: 700; letter-spacing: -0.5px; text-transform: none; color: var(--text); }
 .game-card .meta {
     display: block; font-family: var(--mono); font-size: 12px; font-weight: 400; color: var(--cyan); margin: 0 0 10px;
