@@ -3,449 +3,274 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Gaurab Bose, Google AI PM shaping Search AI Mode and AI Overviews. Building at the frontier.">
-    <meta name="theme-color" content="#0A0A0F">
+    <meta name="description" content="Gaurab Bose, Senior PM at Google shaping Search AI Mode and AI Overviews, who herds AI agents into shipping side projects.">
+    <meta name="theme-color" content="#0B0D14">
     <meta property="og:type" content="website">
     <meta property="og:title" content="Gaurab Bose">
-    <meta property="og:description" content="Google AI PM shaping Search AI Mode and AI Overviews. Building at the frontier.">
+    <meta property="og:description" content="Senior PM at Google shaping Search AI Mode and AI Overviews. Building at the frontier.">
 
     <title>Gaurab Bose</title>
     <link rel="icon" type="image/png" href="favicon.png">
 
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="css/sidebar.css">
-    <link rel="stylesheet" href="css/dev-lab.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=JetBrains+Mono:wght@400;500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/lab.css">
     <script src="js/theme.js"></script>
     <script src="js/analytics.js"></script>
-    <script src="js/projects.js"></script>
-    <style>
-        .layout {
-            max-width: 1080px;
-            padding: 60px 24px;
-        }
-
-        .hero {
-            padding: 0;
-        }
-
-        .section {
-            padding: 38px 0;
-        }
-
-        #lab.section {
-            padding-top: 0;
-            padding-bottom: 32px;
-            border-top: none;
-        }
-
-        #work.section {
-            padding-top: 0;
-            border-top: none;
-        }
-
-        @media (max-width: 900px) {
-            .section {
-                padding: 28px 0;
-            }
-
-            #lab.section {
-                padding-top: 0;
-                padding-bottom: 28px;
-                border-top: none;
-            }
-
-            #work.section {
-                padding-top: 0;
-                border-top: none;
-            }
-
-            .hero {
-                padding-bottom: 0;
-            }
-        }
-
-        @media (max-width: 600px) {
-            .section {
-                padding: 20px 0;
-            }
-
-            #lab.section {
-                padding-top: 0;
-                padding-bottom: 20px;
-            }
-
-            #work.section {
-                padding-top: 0;
-            }
-        }
-
-        @media (max-width: 600px) {
-            .layout {
-                padding: 32px 16px;
-            }
-        }
-
-        /* ─── Layout experiment: nav above h1, status chip under photo ─── */
-        .hero-inner--nav-first .nav-main--hero-top {
-            margin-bottom: 24px;
-        }
-
-        .hero-inner--nav-first h1 {
-            margin-top: 0;
-        }
-
-        .hero-eyebrow--sidebar {
-            display: inline-flex;
-            justify-content: center;
-            width: 100%;
-            margin: 0 0 20px;
-            text-align: center;
-            font-size: 11px;
-            line-height: 1.35;
-        }
-
-        @media (max-width: 900px) {
-            .hero-inner--nav-first .nav-main--hero-top {
-                margin-bottom: 24px;
-            }
-
-            .sidebar .profile-photo-wrap,
-            .sidebar .hero-eyebrow--sidebar {
-                display: block;
-            }
-
-            .sidebar .profile-photo-wrap {
-                margin-bottom: 16px;
-            }
-
-            .sidebar .hero-eyebrow--sidebar {
-                margin-bottom: 24px;
-            }
-        }
-
-        @media (max-width: 600px) {
-            .hero-inner--nav-first .nav-main--hero-top {
-                margin-bottom: 0;
-            }
-
-            .hero-inner--nav-first h1 {
-                margin-top: 0;
-            }
-        }
-    </style>
 </head>
 <body>
-    <div class="layout">
+<div class="wrap">
 
-        <!-- ─── MAIN ─── -->
-        <main>
+    <!-- ─── TOP BAR ─── -->
+    <header class="topbar">
+        <a class="brand" href="./" aria-label="gbose.dev home">
+            <span class="brand-mark" aria-hidden="true">gb</span>
+            <span class="muted">~/</span><b>gbose.dev</b><span class="cursor" aria-hidden="true"></span>
+        </a>
+        <nav class="topnav" aria-label="Main">
+            <a href="#lab"><span>[1]</span>lab</a>
+            <a href="#job"><span>[2]</span>day-job</a>
+            <a href="#writing"><span>[3]</span>writing</a>
+            <a href="games/"><span>[4]</span>games</a>
+            <a href="https://linkedin.com/in/gbose" target="_blank" rel="noopener noreferrer">linkedin ↗</a>
+            <a class="ext" href="https://github.com/gbose01" target="_blank" rel="noopener noreferrer">github ↗</a>
+        </nav>
+    </header>
 
-            <!-- ─── HERO ─── -->
-            <section class="hero">
-                <div class="hero-inner hero-inner--nav-first">
+    <main>
 
-                    <nav class="nav-main nav-main--hero-top">
-                        <a href="#lab">
-                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="nav-icon"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg>
-                            Dev Lab
-                        </a>
-                        <a href="#work">
-                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="nav-icon"><rect x="2" y="7" width="20" height="14" rx="2" ry="2"></rect><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path></svg>
-                            Day Job
-                        </a>
-                        <a href="#writing">
-                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="nav-icon"><path d="M12 20h9"></path><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path></svg>
-                            Writing
-                        </a>
-                        <a href="https://github.com/gbose01" target="_blank" rel="noopener noreferrer">
-                            <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" class="nav-icon"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg>
-                            GitHub
-                        </a>
-                        <a href="https://linkedin.com/in/gbose" target="_blank" rel="noopener noreferrer">
-                            <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" class="nav-icon"><path d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.238-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.779-1.75-1.75s.784-1.75 1.75-1.75 1.75.779 1.75 1.75-.784 1.75-1.75 1.75zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z"/></svg>
-                            LinkedIn
-                        </a>
-                        <a href="games/">
-                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="nav-icon"><rect x="2" y="6" width="20" height="12" rx="2"></rect><line x1="6" y1="12" x2="10" y2="12"></line><line x1="8" y1="10" x2="8" y2="14"></line><circle cx="15" cy="11" r="0.5" fill="currentColor" stroke="none"></circle><circle cx="18" cy="9" r="0.5" fill="currentColor" stroke="none"></circle></svg>
-                            Games
-                        </a>
-                    </nav>
+        <!-- ─── HERO ─── -->
+        <section class="hero">
+            <div class="hero-main">
+                <p class="prompt">$ whoami --verbose</p>
+                <h1>Gaurab Bose<span class="accent">.</span></h1>
+                <svg class="squiggle" viewBox="0 0 300 18" aria-hidden="true"><path d="M2 12 C 30 2, 50 2, 75 10 S 120 18, 150 9 S 200 1, 225 10 S 270 17, 298 6" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>
+                <p class="hero-statement">By day I'm a PM shaping AI Search for billions at Google. By night I herd AI agents into shipping whatever I'm curious about: games, benchmarks, harnesses and tiny terminal tools.</p>
 
-                    <h1>Hi, I'm Gaurab 👋</h1>
-
-                    <p class="hero-statement">
-                        I'm a PM shaping AI Search for billions. Here: I herd AI agents to ship whatever I'm curious about.
-                    </p>
-
-                    <div class="hero-credentials-group">
-                        <p class="hero-credentials">
-                            💼 Google Search <span class="divider-dot">·</span> Google Cloud <span class="divider-dot">·</span> Zillow <span class="divider-dot">·</span> PayPal
-                        </p>
-                        <p class="hero-education">
-                            🎓 Stanford MBA <span class="divider-dot">·</span> University of Chicago BS in Statistics &amp; Economics
-                        </p>
-                    </div>
-
-                    <div class="hero-divider" aria-hidden="true"></div>
-
+                <div class="term">
+                    <div class="term-bar" aria-hidden="true"><i></i><i></i><i></i>spec_sheet.yaml</div>
+                    <dl class="spec-sheet">
+                        <dt>role:</dt><dd>Senior PM · Google Search AI Mode &amp; AI Overviews</dd>
+                        <dt>previously:</dt><dd>[Google Cloud, Zillow, PayPal]</dd>
+                        <dt>education:</dt><dd>[Stanford MBA, UChicago BS Stats &amp; Econ]</dd>
+                        <dt>side_quest:</dt><dd class="accent">"agent-built software, mostly after 9pm"</dd>
+                    </dl>
                 </div>
-            </section>
+            </div>
 
-            <!-- ─── DEV LAB ─── -->
-            <section class="section devlab" id="lab" aria-label="Dev Lab projects">
-                <div class="kicker">Dev Lab</div>
-                <p class="lead">Nights-and-weekends shipping: games, benchmarks, extensions. Most of 2026 is agent-built; older work is hand-coded.</p>
-                <div class="stat">6 featured of 13 · mostly agent-built, older work hand-coded</div>
-
-                <div class="grid">
-                    <article class="card">
-                        <div class="top">
-                            <img src="icons/projects/gemma-harness-128.png" alt="" class="project-icon" width="56" height="56">
-                            <div class="head">
-                                <div class="nameline"><a class="pname" href="blog/whole-system-on-this-pc.html">Gemma Harness</a><span class="pyear">2026</span></div>
-                                <div class="badges"><span class="badge build"><span class="dot"></span>Currently building</span></div>
-                            </div>
-                        </div>
-                        <p class="desc">A local agent harness for Gemma, running entirely on my own PC: open-source model, no vendor API, still works offline. Memory, threads, browser control and computer operations come next.</p>
-                        <div class="tags"><span class="tag">Gemma</span><span class="tag">Ollama</span><span class="tag">Python</span><span class="tag">Local LLM</span></div>
-                        <div class="foot"><a class="lnk blog" href="blog/whole-system-on-this-pc.html"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11.5 2.5l2 2L6 12l-2.5.5L4 10z"/></svg>Blog post</a></div>
-                    </article>
-
-                    <article class="card">
-                        <div class="top">
-                            <img src="icons/projects/wick-128.png" alt="" class="project-icon" width="56" height="56">
-                            <div class="head">
-                                <div class="nameline"><a class="pname" href="https://wick-play.pages.dev" target="_blank" rel="noopener noreferrer">Wick</a><span class="pyear">2026</span></div>
-                            </div>
-                        </div>
-                        <p class="desc">An endless one-thumb climber in pixel art: jump, dash, bounce off walls and grab power-ups ahead of a rising dark. Procedurally generated, installable, and playable offline.</p>
-                        <div class="tags"><span class="tag">HTML5 Canvas</span><span class="tag">JavaScript</span><span class="tag">PWA</span><span class="tag">Claude Code</span></div>
-                        <div class="foot"><a class="lnk play" href="https://wick-play.pages.dev" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M4 2.5v11l9-5.5z"/></svg>Play</a></div>
-                    </article>
-
-                    <article class="card">
-                        <div class="top">
-                            <img src="icons/projects/grove-keepers-128.png" alt="" class="project-icon" width="56" height="56">
-                            <div class="head">
-                                <div class="nameline"><a class="pname" href="blog/building-grove-keepers.html">Grove Keepers</a><span class="pyear">2026</span></div>
-                            </div>
-                        </div>
-                        <p class="desc">Tower-defense loop in Godot 4: elemental totems on concentric rings, waves, seeds and upgrades. Built with Claude Code, Claude Design, and Cursor alongside Godot; playable in your browser.</p>
-                        <div class="tags"><span class="tag">Godot 4</span><span class="tag">GDScript</span><span class="tag">Claude Code</span><span class="tag">+3</span></div>
-                        <div class="foot"><a class="lnk play" href="https://playgrovekeepers.gbose.dev" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M4 2.5v11l9-5.5z"/></svg>Play</a><a class="lnk blog" href="blog/building-grove-keepers.html"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11.5 2.5l2 2L6 12l-2.5.5L4 10z"/></svg>Blog post</a></div>
-                    </article>
-
-                    <article class="card">
-                        <div class="top">
-                            <img src="icons/projects/metacode-128.png" alt="" class="project-icon" width="56" height="56">
-                            <div class="head">
-                                <div class="nameline"><a class="pname" href="https://github.com/gbose01/metacode" target="_blank" rel="noopener noreferrer">MetaCode</a><span class="featured-star" title="Featured" aria-label="Featured"><svg class="star" viewBox="0 0 12 12" fill="currentColor" aria-hidden="true"><path d="M6 0l1.55 3.4L11 3.9 8.5 6.3 9.1 10 6 8.2 2.9 10l.6-3.7L1 3.9l3.45-.5z"/></svg></span><span class="pyear">2026</span></div>
-                            </div>
-                        </div>
-                        <p class="desc">A metacognitive coding benchmark measuring confidence calibration, error detection, and self-correction in frontier models. Built for the Kaggle AGI Challenge.</p>
-                        <div class="tags"><span class="tag">Python</span><span class="tag">LLM Evaluation</span><span class="tag">Metacognition</span><span class="tag">+1</span></div>
-                        <div class="foot"><a class="lnk" href="https://github.com/gbose01/metacode" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.6 0 0 3.6 0 8c0 3.5 2.3 6.5 5.5 7.6.4.1.5-.2.5-.4v-1.4c-2.2.5-2.7-1-2.7-1-.4-.9-.9-1.2-.9-1.2-.7-.5.1-.5.1-.5.8.1 1.2.8 1.2.8.7 1.2 1.9.9 2.3.7.1-.5.3-.9.5-1.1-1.8-.2-3.6-.9-3.6-3.9 0-.9.3-1.6.8-2.1-.1-.2-.4-1 .1-2.1 0 0 .7-.2 2.2.8.6-.2 1.3-.3 2-.3s1.4.1 2 .3c1.5-1 2.2-.8 2.2-.8.5 1.1.2 1.9.1 2.1.5.5.8 1.2.8 2.1 0 3-1.8 3.7-3.6 3.9.3.2.5.7.5 1.5v2.2c0 .2.1.5.5.4C13.7 14.5 16 11.5 16 8c0-4.4-3.6-8-8-8z"/></svg>GitHub</a><a class="lnk blog" href="blog/2026-04-28-metacode-benchmark.html"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11.5 2.5l2 2L6 12l-2.5.5L4 10z"/></svg>Blog post</a></div>
-                    </article>
-
-                    <article class="card">
-                        <div class="top">
-                            <img src="icons/projects/nemotron-challenge-128.png" alt="" class="project-icon" width="56" height="56">
-                            <div class="head">
-                                <div class="nameline"><a class="pname" href="https://github.com/gbose01/nemotron_kaggle" target="_blank" rel="noopener noreferrer">Nemotron Challenge</a><span class="pyear">2026</span></div>
-                            </div>
-                        </div>
-                        <p class="desc">Fine-tuning NVIDIA Nemotron-3-Nano-30B with 4-bit QLoRA SFT for the Kaggle Model Reasoning Challenge. Dual T4 on Kaggle with pre-compiled Mamba/Cutlass kernels.</p>
-                        <div class="tags"><span class="tag">Python</span><span class="tag">PyTorch</span><span class="tag">QLoRA</span><span class="tag">+1</span></div>
-                        <div class="foot"><a class="lnk" href="https://github.com/gbose01/nemotron_kaggle" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.6 0 0 3.6 0 8c0 3.5 2.3 6.5 5.5 7.6.4.1.5-.2.5-.4v-1.4c-2.2.5-2.7-1-2.7-1-.4-.9-.9-1.2-.9-1.2-.7-.5.1-.5.1-.5.8.1 1.2.8 1.2.8.7 1.2 1.9.9 2.3.7.1-.5.3-.9.5-1.1-1.8-.2-3.6-.9-3.6-3.9 0-.9.3-1.6.8-2.1-.1-.2-.4-1 .1-2.1 0 0 .7-.2 2.2.8.6-.2 1.3-.3 2-.3s1.4.1 2 .3c1.5-1 2.2-.8 2.2-.8.5 1.1.2 1.9.1 2.1.5.5.8 1.2.8 2.1 0 3-1.8 3.7-3.6 3.9.3.2.5.7.5 1.5v2.2c0 .2.1.5.5.4C13.7 14.5 16 11.5 16 8c0-4.4-3.6-8-8-8z"/></svg>GitHub</a><a class="lnk blog" href="blog/2026-06-13-kaggle-reasoning-budget-tiers.html"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11.5 2.5l2 2L6 12l-2.5.5L4 10z"/></svg>Blog post</a></div>
-                    </article>
-
-                    <article class="card">
-                        <div class="top">
-                            <img src="icons/projects/portradar-128.png" alt="" class="project-icon" width="56" height="56">
-                            <div class="head">
-                                <div class="nameline"><a class="pname" href="https://github.com/gbose01/portradar" target="_blank" rel="noopener noreferrer">PortRadar</a><span class="pyear">2026</span></div>
-                            </div>
-                        </div>
-                        <p class="desc">Terminal UI that unifies host processes and Docker container ports in a single view. Idea to shipped in one afternoon.</p>
-                        <div class="tags"><span class="tag">Node.js</span><span class="tag">TUI</span><span class="tag">Docker</span><span class="tag">+1</span></div>
-                        <div class="foot"><a class="lnk" href="https://github.com/gbose01/portradar" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.6 0 0 3.6 0 8c0 3.5 2.3 6.5 5.5 7.6.4.1.5-.2.5-.4v-1.4c-2.2.5-2.7-1-2.7-1-.4-.9-.9-1.2-.9-1.2-.7-.5.1-.5.1-.5.8.1 1.2.8 1.2.8.7 1.2 1.9.9 2.3.7.1-.5.3-.9.5-1.1-1.8-.2-3.6-.9-3.6-3.9 0-.9.3-1.6.8-2.1-.1-.2-.4-1 .1-2.1 0 0 .7-.2 2.2.8.6-.2 1.3-.3 2-.3s1.4.1 2 .3c1.5-1 2.2-.8 2.2-.8.5 1.1.2 1.9.1 2.1.5.5.8 1.2.8 2.1 0 3-1.8 3.7-3.6 3.9.3.2.5.7.5 1.5v2.2c0 .2.1.5.5.4C13.7 14.5 16 11.5 16 8c0-4.4-3.6-8-8-8z"/></svg>GitHub</a><a class="lnk blog" href="blog/building-portradar-ai.html"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11.5 2.5l2 2L6 12l-2.5.5L4 10z"/></svg>Blog post</a></div>
-                    </article>
+            <div class="badge-wrap">
+                <div class="id-badge">
+                    <div class="tape" aria-hidden="true"></div>
+                    <div class="id-head"><span>LAB ACCESS</span><span>LVL 9000</span></div>
+                    <img src="duotone.png" alt="Portrait of Gaurab Bose" class="id-photo" width="264" height="264">
+                    <div class="id-name">Gaurab Bose</div>
+                    <div class="id-sub">clearance: product + prompts</div>
+                    <div class="id-status"><span class="pulse" aria-hidden="true"></span>Shipping AI Search features at Google</div>
+                    <div class="barcode" aria-hidden="true"></div>
                 </div>
+            </div>
+        </section>
 
-                <div class="devlab-more">
-                    <a href="projects.html">View the full project directory <span class="ct">+6 more</span> <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a>
+        <!-- ─── NOW BUILDING ─── -->
+        <div class="ticker">
+            <strong>NOW_BUILDING &gt;</strong>
+            <a href="blog/whole-system-on-this-pc.html">Gemma Harness · local agent, zero vendor APIs</a>
+            <span class="muted" aria-hidden="true">//</span>
+            <a href="https://wick-play.pages.dev" target="_blank" rel="noopener noreferrer">Wick · endless one-thumb climber</a>
+            <span class="muted" aria-hidden="true">//</span>
+            <a href="https://playgrovekeepers.gbose.dev" target="_blank" rel="noopener noreferrer">Grove Keepers · ten-night redesign</a>
+        </div>
+
+        <!-- ─── 01 DEV LAB ─── -->
+        <section class="section" id="lab" aria-labelledby="lab-h">
+            <div class="section-head">
+                <h2 id="lab-h"><span class="num">01/</span>Dev Lab</h2>
+                <p class="section-note">// nights-and-weekends experiments · 6 of 13 shown</p>
+            </div>
+
+            <div class="specimens">
+                <article class="spec">
+                    <div class="spec-meta"><span>EXP-013 · 2026</span><span class="st live">● BUILDING</span></div>
+                    <div class="spec-title"><img src="icons/projects/gemma-harness-128.png" alt="" width="52" height="52"><h3><a href="blog/whole-system-on-this-pc.html">Gemma Harness</a></h3></div>
+                    <p>A local agent harness for Gemma, running entirely on my own PC: open-source model, no vendor API, still works offline. Memory, threads, browser control and computer operations come next.</p>
+                    <div class="spec-tags">#gemma #ollama #python #local-llm</div>
+                    <div class="spec-links"><a class="btn primary" href="blog/whole-system-on-this-pc.html">▸ read the spec</a><a class="btn" href="blog/the-first-harness.html">build log</a></div>
+                </article>
+
+                <article class="spec">
+                    <div class="spec-meta"><span>EXP-012 · 2026</span><span class="st">SHIPPED</span></div>
+                    <div class="spec-title"><img src="icons/projects/wick-128.png" alt="" width="52" height="52"><h3><a href="https://wick-play.pages.dev" target="_blank" rel="noopener noreferrer">Wick</a></h3></div>
+                    <p>An endless one-thumb climber in pixel art: jump, dash, bounce off walls and grab power-ups ahead of a rising dark. Procedurally generated, installable, and playable offline.</p>
+                    <div class="spec-tags">#canvas #javascript #pwa #claude-code</div>
+                    <div class="spec-links"><a class="btn primary" href="https://wick-play.pages.dev" target="_blank" rel="noopener noreferrer">▶ play</a><a class="btn" href="games/">games hub</a></div>
+                </article>
+
+                <article class="spec">
+                    <div class="spec-meta"><span>EXP-011 · 2026</span><span class="st">SHIPPED</span></div>
+                    <div class="spec-title"><img src="icons/projects/grove-keepers-128.png" alt="" width="52" height="52"><h3><a href="blog/building-grove-keepers.html">Grove Keepers</a></h3></div>
+                    <p>Tower defense with elemental totems on concentric rings, waves, seeds and upgrades. Built with Claude Code, Claude Design and Cursor; playable in your browser.</p>
+                    <div class="spec-tags">#godot4 #gdscript #claude-code</div>
+                    <div class="spec-links"><a class="btn primary" href="https://playgrovekeepers.gbose.dev" target="_blank" rel="noopener noreferrer">▶ play</a><a class="btn" href="blog/building-grove-keepers.html">build log</a></div>
+                </article>
+
+                <article class="spec">
+                    <div class="spec-meta"><span>EXP-010 · 2026</span><span class="st">★ FEATURED</span></div>
+                    <div class="spec-title"><img src="icons/projects/metacode-128.png" alt="" width="52" height="52"><h3><a href="https://github.com/gbose01/metacode" target="_blank" rel="noopener noreferrer">MetaCode</a></h3></div>
+                    <p>A metacognitive coding benchmark measuring confidence calibration, error detection and self-correction in frontier models. Built for the Kaggle AGI Challenge.</p>
+                    <div class="spec-tags">#python #llm-eval #metacognition</div>
+                    <div class="spec-links"><a class="btn primary" href="https://github.com/gbose01/metacode" target="_blank" rel="noopener noreferrer">▸ github</a><a class="btn" href="blog/2026-04-28-metacode-benchmark.html">build log</a></div>
+                </article>
+
+                <article class="spec">
+                    <div class="spec-meta"><span>EXP-009 · 2026</span><span class="st">SHIPPED</span></div>
+                    <div class="spec-title"><img src="icons/projects/nemotron-challenge-128.png" alt="" width="52" height="52"><h3><a href="https://github.com/gbose01/nemotron_kaggle" target="_blank" rel="noopener noreferrer">Nemotron Challenge</a></h3></div>
+                    <p>Fine-tuning NVIDIA Nemotron-3-Nano-30B with 4-bit QLoRA SFT for the Kaggle Model Reasoning Challenge, on dual T4s with pre-compiled Mamba/Cutlass kernels.</p>
+                    <div class="spec-tags">#pytorch #qlora #kaggle</div>
+                    <div class="spec-links"><a class="btn primary" href="https://github.com/gbose01/nemotron_kaggle" target="_blank" rel="noopener noreferrer">▸ github</a><a class="btn" href="blog/2026-06-13-kaggle-reasoning-budget-tiers.html">build log</a></div>
+                </article>
+
+                <article class="spec">
+                    <div class="spec-meta"><span>EXP-008 · 2026</span><span class="st">SHIPPED</span></div>
+                    <div class="spec-title"><img src="icons/projects/portradar-128.png" alt="" width="52" height="52"><h3><a href="https://github.com/gbose01/portradar" target="_blank" rel="noopener noreferrer">PortRadar</a></h3></div>
+                    <p>A terminal UI that unifies host processes and Docker container ports in a single view. Idea to shipped in one afternoon.</p>
+                    <div class="spec-tags">#nodejs #tui #docker</div>
+                    <div class="spec-links"><a class="btn primary" href="https://github.com/gbose01/portradar" target="_blank" rel="noopener noreferrer">▸ github</a><a class="btn" href="blog/building-portradar-ai.html">build log</a></div>
+                </article>
+            </div>
+
+            <a class="more-link" href="projects.html">$ ls ./projects --all  →  7 more</a>
+        </section>
+
+        <!-- ─── 02 PERIODIC TABLE ─── -->
+        <section class="section" aria-labelledby="tools-h">
+            <div class="section-head stack">
+                <h2 id="tools-h"><span class="num">02/</span>The Periodic Table of Tools I Reach For</h2>
+                <p class="section-note">// highly reactive when combined with caffeine</p>
+            </div>
+            <ul class="elements">
+                <li class="el"><span class="n">01</span><span class="sym">Py</span><span class="nm">Python</span></li>
+                <li class="el a"><span class="n">02</span><span class="sym">Js</span><span class="nm">JavaScript</span></li>
+                <li class="el p"><span class="n">03</span><span class="sym">Cc</span><span class="nm">Claude Code</span></li>
+                <li class="el l"><span class="n">04</span><span class="sym">Gm</span><span class="nm">Gemma</span></li>
+                <li class="el l"><span class="n">05</span><span class="sym">Ol</span><span class="nm">Ollama</span></li>
+                <li class="el p"><span class="n">06</span><span class="sym">Pt</span><span class="nm">PyTorch</span></li>
+                <li class="el p"><span class="n">07</span><span class="sym">Ql</span><span class="nm">QLoRA</span></li>
+                <li class="el"><span class="n">08</span><span class="sym">Gd</span><span class="nm">Godot 4</span></li>
+                <li class="el"><span class="n">09</span><span class="sym">Dk</span><span class="nm">Docker</span></li>
+                <li class="el l"><span class="n">10</span><span class="sym">Nd</span><span class="nm">Node.js</span></li>
+                <li class="el a"><span class="n">11</span><span class="sym">Gc</span><span class="nm">GCP</span></li>
+                <li class="el"><span class="n">12</span><span class="sym">Cu</span><span class="nm">Cursor</span></li>
+                <li class="el a"><span class="n">13</span><span class="sym">Ob</span><span class="nm">Obsidian</span></li>
+                <li class="el"><span class="n">14</span><span class="sym">Kg</span><span class="nm">Kaggle</span></li>
+            </ul>
+        </section>
+
+        <div class="split">
+
+            <!-- ─── 03 DAY JOB ─── -->
+            <section class="section" id="job" aria-labelledby="job-h">
+                <div class="section-head stack">
+                    <h2 id="job-h"><span class="num">03/</span>Day Job</h2>
+                    <p class="section-note">$ git log --graph career</p>
                 </div>
-            </section>
-
-            <!-- ─── WRITING (sidebar column on desktop, static section on mobile) ─── -->
-            <aside class="sidebar" id="writing" aria-label="Recent writing">
-                <div class="profile-photo-wrap">
-                    <img src="duotone.png" alt="Gaurab Bose" class="profile-photo">
-                </div>
-                <div class="hero-eyebrow hero-eyebrow--sidebar">
-                    <span class="status-dot"></span>
-                    Currently shipping AI Search features at Google
-                </div>
-                <div class="sidebar-section">
-                    <h2 class="sidebar-title">Recent writing</h2>
-                    <div class="sidebar-writing">
-
-                        <article class="sidebar-post">
-                            <a href="blog/the-first-harness.html" class="sidebar-post-title">The First Harness</a>
-                            <span class="sidebar-post-date">Nov 17, 2026</span>
-                        </article>
-
-                        <article class="sidebar-post">
-                            <a href="blog/what-a-harness-is.html" class="sidebar-post-title">What a Harness Is, and What Mine Will Be</a>
-                            <span class="sidebar-post-date">Oct 20, 2026</span>
-                        </article>
-
-                        <article class="sidebar-post">
-                            <a href="blog/2026-09-28-reading-a-model-card.html" class="sidebar-post-title">How to Read a Model Card (With a Real Example)</a>
-                            <span class="sidebar-post-date">Sep 28, 2026</span>
-                        </article>
-
-                        <article class="sidebar-post">
-                            <a href="blog/understanding-llms-from-first-principles.html" class="sidebar-post-title">Understanding LLMs from First Principles (with Visualizations)</a>
-                            <span class="sidebar-post-date">Sep 8, 2026</span>
-                        </article>
-
-                        <article class="sidebar-post">
-                            <a href="blog/chat-that-sends-only-your-words.html" class="sidebar-post-title">A Chat That Sends Only Your Words</a>
-                            <span class="sidebar-post-date">Aug 18, 2026</span>
-                        </article>
-
-                        <article class="sidebar-post">
-                            <a href="blog/whole-system-on-this-pc.html" class="sidebar-post-title">I Want the Whole System on This PC</a>
-                            <span class="sidebar-post-date">Jul 14, 2026</span>
-                        </article>
-
-                        <article class="sidebar-post">
-                            <a href="blog/2026-06-13-kaggle-reasoning-budget-tiers.html" class="sidebar-post-title">The $5, $100, and $15,000 Ways to Win a Kaggle Reasoning Competition</a>
-                            <span class="sidebar-post-date">Jun 13, 2026</span>
-                        </article>
-
-                        <article class="sidebar-post">
-                            <a href="blog/obsidian-cursor-thinking-backend.html" class="sidebar-post-title">Obsidian as My Thinking Backend for Cursor</a>
-                            <span class="sidebar-post-date">May 30, 2026</span>
-                        </article>
-
-                        <article class="sidebar-post">
-                            <a href="blog/building-grove-keepers.html" class="sidebar-post-title">Building Grove Keepers: Shipping My First Game with AI</a>
-                            <span class="sidebar-post-date">May 7, 2026</span>
-                        </article>
-
-                        <article class="sidebar-post">
-                            <a href="blog/2026-04-30-redesign-with-claude-code.html" class="sidebar-post-title">Redesigning My Website with Claude Code</a>
-                            <span class="sidebar-post-date">Apr 30, 2026</span>
-                        </article>
-
-                        <article class="sidebar-post">
-                            <a href="blog/2026-04-28-metacode-benchmark.html" class="sidebar-post-title">Building MetaCode: A Metacognitive Benchmark for LLMs</a>
-                            <span class="sidebar-post-date">Apr 28, 2026</span>
-                        </article>
-
-                        <article class="sidebar-post">
-                            <a href="blog/qmd-obsidian-setup.html" class="sidebar-post-title">I Stopped Telling My AI to Remember Things</a>
-                            <span class="sidebar-post-date">Apr 7, 2026</span>
-                        </article>
-
-                        <article class="sidebar-post">
-                            <a href="blog/2026-03-15-cost-observability-tool.html" class="sidebar-post-title">Building a Cost Observability Tool for My AI Agent</a>
-                            <span class="sidebar-post-date">Mar 15, 2026</span>
-                        </article>
-
-                    </div>
-                    <div class="section-footer">
-                        <a href="blog.html" class="show-more">All writing →</a>
-                    </div>
-                </div>
-            </aside>
-
-            <!-- ─── DAY JOB ─── -->
-            <section class="section" id="work">
-                <h2>Day Job</h2>
-                <div class="work-list">
-
-                    <div class="work-card">
-                        <div class="work-header">
-                            <span class="work-company">Google Search</span>
-                            <span class="work-tenure">2024 – Present</span>
-                        </div>
-                        <p class="work-role">Product Manager II · AI Mode &amp; AI Overviews</p>
-                        <ul class="work-bullets">
-                            <li>Led a 0-to-1 team to launch the Finance &amp; Investing vertical on Google AI Mode, stocks, crypto, currencies, rich visualizations, end to end.</li>
-                            <li>PM Lead for Local and Travel quality in AI Overviews and AI Mode, covering places, businesses, events, hotels, and flights for billions of users.</li>
+                <ol class="gitlog">
+                    <li class="commit g">
+                        <div class="commit-meta"><span class="hash">a1f0c9e</span>2024 → HEAD</div>
+                        <h3>Google Search <span>· Senior PM, AI Mode &amp; AI Overviews</span></h3>
+                        <ul>
+                            <li>Led a 0-to-1 team to launch the Finance &amp; Investing vertical on Google AI Mode: stocks, crypto, currencies and rich visualizations, end to end.</li>
+                            <li>PM lead for Local and Travel quality in AI Overviews and AI Mode, covering places, businesses, events, hotels and flights for billions of users.</li>
                             <li>Lead a team of ~30 ML engineers improving Local Search quality using LLMs and deep learning.</li>
                         </ul>
-                    </div>
-
-                    <div class="work-card">
-                        <div class="work-header">
-                            <span class="work-company">Google Cloud</span>
-                            <span class="work-tenure">2022 – 2024</span>
-                        </div>
-                        <div class="work-subroles">
-                            <div class="work-subrole">
-                                <div class="work-subrole-header">
-                                    <span class="work-subrole-title">Product Manager II</span>
-                                    <span class="work-subrole-year">2024</span>
-                                </div>
-                                <ul class="work-bullets">
-                                    <li>Launched Gemini Cloud Assist, a conversational AI assistant in the Google Cloud Console for deploying, managing, and optimizing cloud environments.</li>
-                                </ul>
-                            </div>
-                            <div class="work-subrole">
-                                <div class="work-subrole-header">
-                                    <span class="work-subrole-title">Product Manager I</span>
-                                    <span class="work-subrole-year">2022 – 2024</span>
-                                </div>
-                                <ul class="work-bullets">
-                                    <li>Owned Cloud Interconnect and Internet Data Transfer portfolio with $1B+ combined annual revenue.</li>
-                                </ul>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="work-card">
-                        <div class="work-header">
-                            <span class="work-company">Zillow</span>
-                            <span class="work-tenure">2021</span>
-                        </div>
-                        <p class="work-role">Product Manager Intern · Home Shopping App</p>
-                        <ul class="work-bullets">
-                            <li>Defined AI/ML personalization features for the mobile app, surfacing home recommendations for first-time buyers.</li>
+                    </li>
+                    <li class="commit">
+                        <div class="commit-meta"><span class="hash">7c3be21</span>2022 → 2024</div>
+                        <h3>Google Cloud <span>· PM I → PM II</span></h3>
+                        <ul>
+                            <li>Launched Gemini Cloud Assist, a conversational AI assistant in the Cloud Console for deploying, managing and optimizing cloud environments.</li>
+                            <li>Owned the Cloud Interconnect and Internet Data Transfer portfolio, with $1B+ combined annual revenue.</li>
                         </ul>
-                    </div>
-
-                    <div class="work-card">
-                        <div class="work-header">
-                            <span class="work-company">PayPal</span>
-                            <span class="work-tenure">2018 – 2021</span>
-                        </div>
-                        <p class="work-role">Senior Product Analyst · Digital Wallet</p>
-                        <ul class="work-bullets">
-                            <li>Led data-driven product strategy across the consumer payments business, PayPal, Venmo, Xoom, and Braintree.</li>
+                    </li>
+                    <li class="commit c">
+                        <div class="commit-meta"><span class="hash">4e9d013</span>2021</div>
+                        <h3>Zillow <span>· PM Intern, Home Shopping App</span></h3>
+                        <ul>
+                            <li>Defined AI/ML personalization features surfacing home recommendations for first-time buyers.</li>
                         </ul>
-                    </div>
+                    </li>
+                    <li class="commit p">
+                        <div class="commit-meta"><span class="hash">0b8a5f2</span>2018 → 2021</div>
+                        <h3>PayPal <span>· Senior Product Analyst, Digital Wallet</span></h3>
+                        <ul>
+                            <li>Led data-driven product strategy across PayPal, Venmo, Xoom and Braintree.</li>
+                        </ul>
+                    </li>
+                </ol>
+            </section>
 
+            <!-- ─── 04 WRITING ─── -->
+            <section class="section" id="writing" aria-labelledby="writing-h">
+                <div class="section-head stack">
+                    <h2 id="writing-h"><span class="num">04/</span>Writing</h2>
+                    <p class="section-note">$ ls -lt ~/writing | head</p>
+                </div>
+                <div class="ls">
+                    <a class="ls-row" href="blog/the-first-harness.html"><time datetime="2026-11-17">Nov 17</time><span>The First Harness</span><em>.md</em></a>
+                    <a class="ls-row" href="blog/what-a-harness-is.html"><time datetime="2026-10-20">Oct 20</time><span>What a Harness Is, and What Mine Will Be</span><em>.md</em></a>
+                    <a class="ls-row" href="blog/2026-09-28-reading-a-model-card.html"><time datetime="2026-09-28">Sep 28</time><span>How to Read a Model Card (With a Real Example)</span><em>.md</em></a>
+                    <a class="ls-row" href="blog/understanding-llms-from-first-principles.html"><time datetime="2026-09-08">Sep 08</time><span>Understanding LLMs from First Principles</span><em>.md</em></a>
+                    <a class="ls-row" href="blog/chat-that-sends-only-your-words.html"><time datetime="2026-08-18">Aug 18</time><span>A Chat That Sends Only Your Words</span><em>.md</em></a>
+                    <a class="ls-row" href="blog/whole-system-on-this-pc.html"><time datetime="2026-07-14">Jul 14</time><span>I Want the Whole System on This PC</span><em>.md</em></a>
+                    <a class="ls-row" href="blog/2026-06-13-kaggle-reasoning-budget-tiers.html"><time datetime="2026-06-13">Jun 13</time><span>The $5, $100, and $15,000 Ways to Win a Kaggle Reasoning Competition</span><em>.md</em></a>
+                    <a class="ls-row" href="blog/obsidian-cursor-thinking-backend.html"><time datetime="2026-05-30">May 30</time><span>Obsidian as My Thinking Backend for Cursor</span><em>.md</em></a>
+                    <a class="ls-foot" href="blog.html">$ cat ./all-writing →</a>
                 </div>
             </section>
 
-        </main>
+        </div>
 
-        <!-- ─── FOOTER ─── -->
-        <footer class="footer">
-            <div class="footer-inner">
-                <nav class="social-links">
-                    <a href="https://github.com/gbose01" target="_blank" rel="noopener noreferrer">GitHub</a>
-                    <a href="https://linkedin.com/in/gbose" target="_blank" rel="noopener noreferrer">LinkedIn</a>
-                    <a href="mailto:gaurab.bose@gmail.com">Email</a>
-                </nav>
-                <p class="footer-credit">© 2026 Gaurab Bose</p>
+        <!-- ─── FORTUNE ─── -->
+        <section class="fortune" aria-label="Random lab fact">
+            <div class="fortune-body">
+                <div class="fortune-cmd">$ fortune --lab <span id="fortune-count">[1/6]</span></div>
+                <p class="fortune-text" id="fortune-text" aria-live="polite">PortRadar went from idea to shipped in a single afternoon.</p>
             </div>
-        </footer>
+            <button type="button" id="fortune-roll">roll again ⟳</button>
+        </section>
 
-    </div>
+    </main>
+
+    <footer class="footer">
+        <span>-- EOF --  © 2026 Gaurab Bose · hand-herded by agents</span>
+        <nav aria-label="Social">
+            <a href="https://github.com/gbose01" target="_blank" rel="noopener noreferrer">github</a>
+            <a href="https://linkedin.com/in/gbose" target="_blank" rel="noopener noreferrer">linkedin</a>
+            <a href="mailto:gaurab.bose@gmail.com">email</a>
+        </nav>
+    </footer>
+
+</div>
+
+<script>
+(function () {
+    var fortunes = [
+        'PortRadar went from idea to shipped in a single afternoon.',
+        'Gemma Harness keeps working when the Wi-Fi does not.',
+        'MetaCode asks frontier models a strange question: do you know when you are wrong?',
+        'Wick is installable and playable offline. Your commute has been warned.',
+        'Most of 2026 on this site was agent-built. The older stuff was typed by hand, like an animal.',
+        'Nemotron-3-Nano-30B was fine-tuned on two T4s, which is roughly a hamster wheel by modern standards.'
+    ];
+    var i = 0;
+    var text = document.getElementById('fortune-text');
+    var count = document.getElementById('fortune-count');
+    document.getElementById('fortune-roll').addEventListener('click', function () {
+        i = (i + 1) % fortunes.length;
+        text.textContent = fortunes[i];
+        count.textContent = '[' + (i + 1) + '/' + fortunes.length + ']';
+    });
+})();
+</script>
 </body>
 </html>
